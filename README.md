@@ -1,10 +1,11 @@
-# Yazh Home Bakes — Premium Brownie Ordering Website
+# Yazh Haven Bakes — Cakes, Brownies & Blondies Ordering Website
 
-A premium, mobile-first, **fully static** website for **Yazh Home Bakes**
-(Medavakkam, Chennai). Customers browse eight brownies, pick a weight,
-customise frosting and choco chips, review an order summary, and place the
-order via **WhatsApp**. Built with **HTML5, CSS3 and vanilla JavaScript** — no
-frameworks, no backend. Deploys cleanly on **GitHub Pages**.
+A premium, mobile-first, **fully static** website for **Yazh Haven Bakes**
+(Medavakkam, Chennai). Customers browse cakes, brownies and blondies, choose a
+size and egg or eggless, customise (brownie frostings and choco chips, a free
+message on cakes), review their order and send it via **WhatsApp**. Built with
+**HTML5, CSS3 and vanilla JavaScript** — no frameworks, no backend. Deploys
+cleanly on **GitHub Pages**.
 
 > _Happiness in Every Bite._
 
@@ -12,26 +13,36 @@ frameworks, no backend. Deploys cleanly on **GitHub Pages**.
 
 ## ✨ Features
 
-- Premium boutique-bakery design using the brand palette and Playfair Display +
-  Poppins typography.
-- Eight brownie products with 250g / 500g / 1kg weight selection and live price.
-- Every brownie is available **egg-based or eggless**. Listed prices are for
-  egg-based; eggless adds a surcharge by weight (₹50 / ₹100 / ₹200), shown on
-  the card, summary and WhatsApp message.
-- Multi-step ordering journey with a progress indicator:
-  **Brownie → Frosting → Choco Chips → Summary → WhatsApp**.
-- Frostings and choco chips priced by brownie weight, with multi-select, deselect,
-  running counts and subtotals, plus **Skip / Back / Continue**.
-- Order summary with a single central calculation, Indian Rupee formatting, and
-  **Delivery: To be confirmed** shown separately (no auto delivery fee, no
-  distance input, no maps).
-- WhatsApp checkout message generated dynamically with `encodeURIComponent()`.
-- Floating WhatsApp enquiry button on every stage.
-- Customer name with required-field validation before WhatsApp opens; no phone
-  number or delivery address is collected.
-- Selections persist across refresh via `localStorage`; **Clear Order** resets.
-- Fully responsive (360px → 1920px) with graceful image fallbacks.
-- SEO title/description, Open Graph tags and a favicon placeholder.
+- Mobile-first design: phone styles are the base, with tablet (600px / 700px)
+  and desktop (1000px) layers on top.
+- **Category quick picks** in the hero and a **sticky category tab bar**
+  (Brownies · Cakes · Blondies) with a live “from ₹” price for each.
+- Shareable deep links: `…/#cakes`, `…/#brownies` and `…/#blondies` open that tab.
+- **Brownies** (8): 250g / 500g / 1kg, egg or eggless at the same price, optional
+  frostings and choco chips priced by weight (chips unlock once a frosting is chosen).
+- **Cakes** (9): 500g / 1kg, egg or eggless (eggless is ₹50 extra for 500g and
+  ₹100 extra for 1kg), optional free
+  message on the cake (up to 30 characters).
+- **Blondies**: Classic Blondie, 250g / 500g / 1kg, egg or eggless, with the same
+  optional frostings and choco chips as brownies.
+- Online sizes go up to 1kg, but any size (2kg, 4kg and more) can be ordered on
+  request: the menu, category chips and every customise sheet say so, and the
+  sheet has an **Ask on WhatsApp** link with a pre-filled bigger-size message.
+- One **customise sheet** per item (bottom sheet on phones, centred dialog on
+  desktop) with a live price, quantity stepper and **With Egg** selected by default.
+- **Order review** with quantity steppers, Edit, Remove and Clear Order
+  (with confirmation). Identical items merge into one line.
+- On phones, the bottom dock turns into a **View Order · ₹total** bar once
+  something is added; tablets and desktops get a header **Your Order** button.
+- The phone **Back** button closes an open sheet instead of leaving the site.
+- Celebrations gallery, Coming Soon (Cookies, Ice Creams)
+  with WhatsApp “Notify me”, delivery table and contact details.
+- WhatsApp checkout message built with `encodeURIComponent()`; only the
+  customer's name is required.
+- Orders persist across refreshes via `localStorage` (orders saved by the
+  previous version of the site are migrated automatically).
+- Optimised WebP images, graceful image fallbacks, keyboard and screen-reader
+  friendly controls, and reduced-motion support.
 
 ---
 
@@ -46,10 +57,13 @@ yazh_home_bakes/
 │   └── script.js        # config, product data, order state, WhatsApp logic
 ├── assets/
 │   ├── images/
-│   │   ├── brownies/     # product + hero + about photos
-│   │   ├── frostings/    # frosting-on-brownie photos
-│   │   └── chips/        # choco-chip photos
-│   └── logo/             # favicon, og-image, logo
+│   │   ├── brownies/        # brownie photos
+│   │   ├── cakes/           # cake photos
+│   │   ├── blondies/        # blondie photo
+│   │   ├── celebrations/    # celebration gallery photos
+│   │   ├── frostings/       # frosting-on-brownie photos
+│   │   └── chips/           # choco-chip photos
+│   └── logo/                # logo, favicon, home-screen icon, og-image
 └── README.md
 ```
 
@@ -72,32 +86,37 @@ value.
 
 ## 🖼️ 2. Replace the photographs
 
-- Product/hero/about images → `assets/images/brownies/`
-- Frosting images → `assets/images/frostings/`
-- Choco-chip images → `assets/images/chips/`
+- Brownie photos → `assets/images/brownies/` (the site uses the `.webp` files)
+- Cake photos → `assets/images/cakes/` (720×900 WebP)
+- Blondie photo → `assets/images/blondies/` (720×900 WebP)
+- Celebration gallery → `assets/images/celebrations/` (720×900 WebP, listed in `index.html`)
+- Frosting / choco-chip images → `assets/images/frostings/`, `assets/images/chips/`
 
-Each folder has a `README.md` listing the exact filenames to use. Drop in your
-photos with those names and they appear automatically. Until then, on-brand
-placeholders are shown (nothing breaks). To use different names/paths, edit the
-`image` values inside `js/script.js`.
+To change a product photo, edit its `image` value in `js/script.js`. A product
+without an `image` can use `art` (an illustration in `ART`) instead.
+If a photo is missing, an on-brand placeholder is shown, so nothing breaks.
 
-**Frosting photo note:** show each frosting generously spread on an actual
-brownie piece — same shape, angle, lighting and background for all seven.
+**Photo tips:** keep phone-friendly sizes (about 700–800px wide, WebP,
+under ~80 KB). Cake cards crop to a square around the lower-middle of the photo,
+so keep the cake centred with a little space above it.
 
 ## 💰 3. Edit products, prices & text (optional)
 
 Everything is centralised in `js/script.js`:
 
-- `CATEGORIES` — menu tabs and the "Coming Soon" cards (Brownies is
-  `available`; Blondies, Cookies and Ice Creams are `coming-soon`, each with a
-  WhatsApp "Notify me" link). Edit names, taglines and descriptions here.
-
-- `PRODUCTS` — names, descriptions, prices per weight, image paths.
-- `FROSTINGS`, `CHIPS` — add-on options (names, images).
+- `CATEGORIES` — menu categories. `status: "available"` gives a menu tab and
+  ordering (Brownies, Cakes, Blondies); `"coming-soon"` shows a Coming Soon
+  card with a WhatsApp “Notify me” link (Cookies, Ice Creams). To launch
+  Cookies later, set its status to `"available"` and add its products.
+  `addons: true` enables frostings/chips; `message: true` enables the cake message.
+- `PRODUCTS` — name, description, `prices` per size (the first size is the
+  default), image path and an optional `flag` (e.g. `"Signature"`, `"Premium"`).
+- `PRODUCT_GROUPS` — sub-headings inside a category (used for the two brownie ranges).
+- `FROSTINGS`, `CHIPS` — brownie add-on options (names, images).
 - `CONFIG.frostingPrices`, `CONFIG.chipPrices` — add-on price per item by brownie
   weight (frosting ₹50 / ₹100 / ₹200, chips ₹5 / ₹10 / ₹20 for 250g / 500g / 1kg).
-- `CONFIG.egglessSurcharge` — extra charge for eggless by weight (₹50 / ₹100 / ₹200).
-- `CONFIG.deliveryMessage` — the delivery policy text shown across the site.
+- `CONFIG.cakeMessageMax`, `CONFIG.maxQty` — cake message length and quantity limit.
+- `CONFIG.deliveryMessage`, `CONFIG.deliveryShort` — the delivery policy text (full and short).
 
 All totals are computed from one central order state, so prices stay consistent
 on every screen.
@@ -121,16 +140,18 @@ Or just open `index.html` directly in a browser.
 
 **Quick checklist**
 
-1. All 8 products show with correct prices for 250g/500g/1kg.
-2. Changing weight highlights it and updates the price instantly.
-3. “Customise & Order” opens the flow at the Frosting step.
-4. Frostings/chips multi-select, deselect, and update counts + subtotals.
-5. Example order: Fudge Classic 500g (₹500) + Midnight & Snowfall ganache (₹200) +
-   Midnight Bites chips (₹10) → **Subtotal ₹710**, Delivery “To be confirmed”,
-   Final “₹710 + applicable delivery charges”.
-6. Required customer fields are validated before WhatsApp opens.
-7. Refreshing the page keeps your selections; **Clear Order** resets them.
-8. No horizontal scrolling on mobile; floating WhatsApp button stays clear.
+1. Hero quick picks and the tab bar switch between Brownies, Cakes and Blondies.
+2. Brownies show 250g / 500g / 1kg; cakes show 500g / 1kg; the blondie shows 500g.
+3. Tapping a card or **Add** opens the customise sheet with **With Egg** selected.
+4. Brownie choco chips appear only after a frosting is chosen.
+5. Example: Fudge Classic 500g (₹500) + Midnight & Snowfall ganache (₹200) +
+   Midnight Bites chips (₹10) → **₹710**.
+6. Example: Black Forest 1kg (₹750) × 2 with a message → **₹1,500**.
+7. The phone dock shows **View Order · ₹total**; the order review supports
+   quantity, Edit, Remove and Clear Order.
+8. The customer name is required before WhatsApp opens.
+9. Refreshing keeps the order; the phone Back button closes open sheets.
+10. No horizontal scrolling from 320px upwards.
 
 ---
 
@@ -140,7 +161,7 @@ Or just open `index.html` directly in a browser.
    the `main` branch root.
    ```bash
    git add .
-   git commit -m "Yazh Home Bakes website"
+  git commit -m "Yazh Haven Bakes website"
    git push origin main
    ```
 2. On GitHub: **Settings → Pages → Build and deployment**.

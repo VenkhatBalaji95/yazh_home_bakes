@@ -1,18 +1,13 @@
 # Brownie product photos
 
-Drop your real brownie photographs here using these exact filenames so the
-site picks them up automatically (JPG recommended, ~800×640px, same crop):
+WebP photos used by the menu cards (~800px wide). Keep the same names, or
+update the `image` values in `js/script.js`:
 
-- hero.jpg               → homepage hero image
-- about.jpg              → About section image
-- fudge-classic.jpg
-- choco-melt.jpg
-- midnight-snow.jpg
-- midnight-melt.jpg
-- midnight-elegance.jpg
-- choco-fusion.jpg
-- choco-trio.jpg
-- choco-overload.jpg
-
-Until a file exists, an on-brand placeholder is shown automatically.
-To use different paths/filenames, edit the `image` values in `js/script.js`.
+- fudge-classic.webp
+- choco-melt.webp
+- midnight-snow.webp
+- midnight-melt.webp
+- midnight-elegance.webp
+- choco-fusion.webp
+- choco-trio.webp
+- choco-overload.webp

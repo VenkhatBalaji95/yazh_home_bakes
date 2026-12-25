@@ -1,52 +1,64 @@
 /* ==========================================================================
-   YAZH HOME BAKES — ordering logic (vanilla JS)
-   Single central order state · localStorage persistence · WhatsApp checkout
+   YAZH HAVEN BAKES — menu, ordering and WhatsApp checkout (vanilla JS)
+   One central order state · localStorage persistence · WhatsApp checkout
    ========================================================================== */
 (function () {
   "use strict";
 
   /* ======================================================================
-     1. CENTRAL CONFIGURATION  —  EDIT THESE VALUES
+     1. CONFIGURATION  —  EDIT THESE VALUES
      ====================================================================== */
   const CONFIG = {
-    // ▼▼ REPLACE with your WhatsApp business number: country code + number,
-    //    digits only, no "+" or spaces. Example India: 919876543210
-    whatsappNumber: "916380483106",
+    // WhatsApp business number: country code + number, digits only.
+    whatsappNumber: "918248945244",
 
-    brand: "Yazh Home Bakes",
-    tagline: "Happiness in Every Bite",
+    brand: "Yazh Haven Bakes",
 
-    // Exact delivery policy message (shown in multiple places).
     deliveryMessage:
-      "🚚 Free delivery within 7 km of Medavakkam, Chennai. Beyond 7 km, an additional ₹10 per kilometre will be charged (rounded up to the next whole kilometre). Final delivery charges will be confirmed by Yazh Home Bakes.",
+      "🚚 Free delivery within 7 km of Medavakkam, Chennai. Beyond that, ₹10 per extra km (rounded up). Final charges are confirmed by Yazh Haven Bakes.",
+    deliveryShort:
+      "Free delivery within 7 km of Medavakkam. Beyond that, charges are confirmed on WhatsApp.",
 
-    // Add-on price per selected item, by brownie weight (1kg is double 500g).
-    frostingPrices: { "250g": 50, "500g": 100, "1kg": 200 },
+    // Brownie add-on price per selected item, by brownie weight.
+    frostingPrices: { "250g": 49, "500g": 99, "1kg": 199 },
     chipPrices: { "250g": 5, "500g": 10, "1kg": 20 },
 
-    // Product prices are for egg-based brownies; eggless adds this per weight.
-    egglessSurcharge: { "250g": 50, "500g": 100, "1kg": 200 },
+    cakeMessageMax: 30,
+    maxQty: 20,
   };
 
   /* ======================================================================
-     2. PRODUCT DATA  —  names, descriptions, prices, image paths
-        Replace the image paths with your real photos (see README).
+     2. MENU DATA
+     `status: "available"` categories get a menu tab and can be ordered;
+     `"coming-soon"` ones appear in the Coming Soon section with Notify me.
      ====================================================================== */
-  // Menu categories. Only "available" categories have an order flow today.
   const CATEGORIES = [
     {
       id: "brownies",
       name: "Brownies",
+      single: "Brownie",
       status: "available",
-      tagline: "Rich, fudgy and made to order",
+      image: "assets/images/brownies/choco-overload.webp",
+      addons: true,
+    },
+    {
+      id: "cakes",
+      name: "Cakes",
+      single: "Cake",
+      status: "available",
+      image: "assets/images/cakes/caramel-choco-chip-marble.webp",
+      message: true,
+      // Extra per cake by size when Eggless is chosen.
+      egglessExtra: { "500g": 50, "1kg": 100 },
+      note: "All cake prices are for cakes made with compound chocolate. Prefer real chocolate? The price varies by cake.",
     },
     {
       id: "blondies",
       name: "Blondies",
-      status: "coming-soon",
-      tagline: "Golden, buttery cousins of our brownies",
-      desc: "Soft, chewy bars with a caramel-like sweetness — the perfect partner to our chocolate brownies.",
-      art: "blondie",
+      single: "Blondie",
+      status: "available",
+      image: "assets/images/blondies/classic-blondie.webp",
+      addons: true,
     },
     {
       id: "cookies",
@@ -66,362 +78,224 @@
     },
   ];
 
-  const WEIGHTS = [
-    { key: "250g", label: "250g" },
-    { key: "500g", label: "500g" },
-    { key: "1kg", label: "1kg" },
-  ];
-
-  // Menu rows — each product's `group` must match one of these ids.
+  // Sub-headings inside a category; a product's `group` must match an id here.
   const PRODUCT_GROUPS = [
-    { id: "compound", title: "Classic Chocolate Brownies", sub: "Made with compound chocolate" },
-    { id: "chocolate", title: "Signature Chocolate Brownies", sub: "Made with real chocolate" },
+    {
+      id: "compound",
+      category: "brownies",
+      title: "Classic Chocolate Brownies",
+      sub: "Made with compound chocolate",
+      cardLabel: "Classic · Compound chocolate",
+    },
+    {
+      id: "chocolate",
+      category: "brownies",
+      title: "Signature Chocolate Brownies",
+      sub: "Made with real chocolate",
+      cardLabel: "Signature · Real chocolate",
+    },
   ];
 
+  // `prices` lists every size a product comes in; the first size is the default.
   const PRODUCTS = [
+    /* ---------- Brownies ---------- */
     {
       id: "fudge-classic",
+      category: "brownies",
       group: "compound",
       name: "Fudge Classic",
       desc: "Rich and fudgy dark compound brownie.",
-      prices: { "250g": 250, "500g": 500, "1kg": 1000 },
-      image: "assets/images/brownies/fudge-classic.jpg",
+      prices: { "250g": 249, "500g": 499, "1kg": 999 },
+      image: "assets/images/brownies/fudge-classic.webp",
       tone: "#4a2c1a",
     },
     {
-      id: "choco-melt",
-      group: "chocolate",
-      name: "Choco Melt",
-      desc: "Rich dark chocolate brownie.",
-      prices: { "250g": 310, "500g": 620, "1kg": 1240 },
-      image: "assets/images/brownies/choco-melt.jpg",
-      tone: "#3a2114",
-      premium: true,
-    },
-    {
       id: "midnight-snow",
+      category: "brownies",
       group: "compound",
       name: "Midnight Snow",
       desc: "Delicious combination of dark and white compound chocolate.",
-      prices: { "250g": 280, "500g": 560, "1kg": 1120 },
-      image: "assets/images/brownies/midnight-snow.jpg",
+      prices: { "250g": 279, "500g": 559, "1kg": 1119 },
+      image: "assets/images/brownies/midnight-snow.webp",
       tone: "#5a3d2b",
     },
     {
       id: "midnight-melt",
+      category: "brownies",
       group: "compound",
       name: "Midnight Melt",
       desc: "Delicious combination of dark and milk compound chocolate.",
-      prices: { "250g": 280, "500g": 560, "1kg": 1120 },
-      image: "assets/images/brownies/midnight-melt.jpg",
+      prices: { "250g": 279, "500g": 559, "1kg": 1119 },
+      image: "assets/images/brownies/midnight-melt.webp",
       tone: "#4d3220",
     },
     {
-      id: "midnight-elegance",
-      group: "chocolate",
-      name: "Midnight Elegance",
-      desc: "Premium combination of dark and white chocolate.",
-      prices: { "250g": 390, "500g": 780, "1kg": 1560 },
-      image: "assets/images/brownies/midnight-elegance.jpg",
-      tone: "#5e4330",
-      premium: true,
-    },
-    {
-      id: "choco-fusion",
-      group: "chocolate",
-      name: "Choco Fusion",
-      desc: "Premium combination of dark and milk chocolate.",
-      prices: { "250g": 390, "500g": 780, "1kg": 1560 },
-      image: "assets/images/brownies/choco-fusion.jpg",
-      tone: "#4a2e1c",
-      premium: true,
-    },
-    {
       id: "choco-trio",
+      category: "brownies",
       group: "compound",
       name: "Choco Trio",
       desc: "A triple compound chocolate brownie with dark, milk and white compound chocolate.",
-      prices: { "250g": 285, "500g": 570, "1kg": 1140 },
-      image: "assets/images/brownies/choco-trio.jpg",
+      prices: { "250g": 284, "500g": 569, "1kg": 1139 },
+      image: "assets/images/brownies/choco-trio.webp",
       tone: "#563a26",
     },
     {
+      id: "choco-melt",
+      category: "brownies",
+      group: "chocolate",
+      name: "Choco Melt",
+      desc: "Rich dark chocolate brownie.",
+      prices: { "250g": 309, "500g": 619, "1kg": 1239 },
+      image: "assets/images/brownies/choco-melt.webp",
+      tone: "#3a2114",
+      flag: "Premium",
+    },
+    {
+      id: "midnight-elegance",
+      category: "brownies",
+      group: "chocolate",
+      name: "Midnight Elegance",
+      desc: "Premium combination of dark and white chocolate.",
+      prices: { "250g": 389, "500g": 779, "1kg": 1559 },
+      image: "assets/images/brownies/midnight-elegance.webp",
+      tone: "#5e4330",
+      flag: "Premium",
+    },
+    {
+      id: "choco-fusion",
+      category: "brownies",
+      group: "chocolate",
+      name: "Choco Fusion",
+      desc: "Premium combination of dark and milk chocolate.",
+      prices: { "250g": 389, "500g": 779, "1kg": 1559 },
+      image: "assets/images/brownies/choco-fusion.webp",
+      tone: "#4a2e1c",
+      flag: "Premium",
+    },
+    {
       id: "choco-overload",
+      category: "brownies",
       group: "chocolate",
       name: "Choco Overload",
       desc: "An indulgent triple chocolate brownie made with dark, milk and white chocolate.",
-      prices: { "250g": 395, "500g": 790, "1kg": 1580 },
-      image: "assets/images/brownies/choco-overload.jpg",
+      prices: { "250g": 394, "500g": 789, "1kg": 1579 },
+      image: "assets/images/brownies/choco-overload.webp",
       tone: "#3d2416",
-      premium: true,
+      flag: "Premium",
+    },
+
+    /* ---------- Cakes ---------- */
+    {
+      id: "caramel-choco-chip-marble",
+      category: "cakes",
+      name: "Caramel Choco-Chip Marble",
+      desc: "Our signature choco-vanilla sponge layered with caramel and ganache, topped with choco chips.",
+      prices: { "500g": 549, "1kg": 949 },
+      image: "assets/images/cakes/caramel-choco-chip-marble.webp",
+      tone: "#6b4a2e",
+      flag: "Signature",
+    },
+    {
+      id: "black-forest",
+      category: "cakes",
+      name: "Black Forest",
+      desc: "Chocolate sponge layered with whipping cream, cherries and chocolate shavings.",
+      prices: { "500g": 449, "1kg": 749 },
+      image: "assets/images/cakes/black-forest.webp",
+      tone: "#3a2114",
+    },
+    {
+      id: "white-forest",
+      category: "cakes",
+      name: "White Forest",
+      desc: "Soft sponge layered with whipping cream, cherries and white chocolate shavings.",
+      prices: { "500g": 449, "1kg": 749 },
+      image: "assets/images/cakes/white-forest.webp",
+      tone: "#a07852",
+    },
+    {
+      id: "dutch-truffle",
+      category: "cakes",
+      name: "Dutch Truffle",
+      desc: "Light, creamy layers finished with a smooth, rich ganache.",
+      prices: { "500g": 449, "1kg": 849 },
+      image: "assets/images/cakes/dutch-truffle.webp",
+      tone: "#3d2416",
+    },
+    {
+      id: "white-truffle",
+      category: "cakes",
+      name: "White Truffle",
+      desc: "Soft sponge layered with whipping cream and smooth white chocolate truffle.",
+      prices: { "500g": 449, "1kg": 849 },
+      image: "assets/images/cakes/white-truffle.webp",
+      tone: "#a07852",
+    },
+    {
+      id: "pure-choco-truffle",
+      category: "cakes",
+      name: "Pure Choco Truffle",
+      desc: "100% rich ganache for true chocolate lovers.",
+      prices: { "500g": 549, "1kg": 999 },
+      image: "assets/images/cakes/pure-choco-truffle.webp",
+      tone: "#2a150c",
+    },
+    {
+      id: "red-velvet",
+      category: "cakes",
+      name: "Red Velvet",
+      desc: "Soft red velvet sponge layered with smooth, creamy frosting.",
+      prices: { "500g": 649, "1kg": 999 },
+      image: "assets/images/cakes/red-velvet.webp",
+      tone: "#7a2a2a",
+    },
+    {
+      id: "butterscotch",
+      category: "cakes",
+      name: "Butterscotch",
+      desc: "Butterscotch cream finished with crunchy caramel praline.",
+      prices: { "500g": 449, "1kg": 799 },
+      image: "assets/images/cakes/butterscotch.webp",
+      tone: "#b5703a",
+    },
+    {
+      id: "black-currant",
+      category: "cakes",
+      name: "Black Currant",
+      desc: "Fruity blackcurrant cream with a rich chocolate drizzle.",
+      prices: { "500g": 599, "1kg": 999 },
+      image: "assets/images/cakes/black-currant.webp",
+      tone: "#5a3b5e",
+    },
+
+    /* ---------- Blondies ---------- */
+    {
+      id: "classic-blondie",
+      category: "blondies",
+      name: "Classic Blondie",
+      desc: "Soft, chewy and buttery, with chocolate chips and a caramel-like sweetness.",
+      prices: { "250g": 249, "500g": 499, "1kg": 999 },
+      image: "assets/images/blondies/classic-blondie.webp",
+      tone: "#c48f4c",
     },
   ];
 
-  // Frostings — each shown generously spread on a brownie piece.
-  // `type` is the plain description shown under the brand name.
+  // Brownie & blondie add-ons. `type` is the plain description shown under the name.
   const FROSTINGS = [
-    { id: "dark-ganache", name: "Midnight Ganache", type: "Dark Compound Ganache", image: "assets/images/frostings/dark-ganache.jpg", swirl: "#2a150c" },
-    { id: "milk-ganache", name: "Silky Milk Ganache", type: "Milk Compound Ganache", image: "assets/images/frostings/milk-ganache.jpg", swirl: "#7a4a2b" },
-    { id: "white-ganache", name: "Snowfall Ganache", type: "White Compound Ganache", image: "assets/images/frostings/white-ganache.jpg", swirl: "#efe4d2" },
-    { id: "nutella", name: "Hazelnut Dream", type: "Nutella", image: "assets/images/frostings/nutella.jpg", swirl: "#5a3418" },
-    { id: "biscoff", name: "Caramel Cookie Bliss", type: "Biscoff Spread", image: "assets/images/frostings/biscoff.jpg", swirl: "#b5703a" },
-    { id: "pistachio", name: "Pistachio Royale", type: "Pistachio Cream", image: "assets/images/frostings/pistachio.jpg", swirl: "#8ba05a" },
-    { id: "peanut-butter", name: "Peanut Butter Bliss", type: "Peanut Butter", image: "assets/images/frostings/peanut-butter.jpg", swirl: "#c79a52" },
+    { id: "dark-ganache", name: "Midnight Ganache", type: "Dark Compound Ganache", image: "assets/images/frostings/dark-ganache.webp", tone: "#2a150c" },
+    { id: "dark-choc-ganache", name: "Velvet Noir Ganache", type: "Dark Chocolate Ganache", image: "assets/images/frostings/dark-ganache.webp", tone: "#2a150c", prices: { "250g": 79, "500g": 159, "1kg": 319 } },
+    { id: "milk-ganache", name: "Silky Milk Ganache", type: "Milk Compound Ganache", image: "assets/images/frostings/milk-ganache.webp", tone: "#7a4a2b" },
+    { id: "white-ganache", name: "Snowfall Ganache", type: "White Compound Ganache", image: "assets/images/frostings/white-ganache.webp", tone: "#a07852" },
   ];
 
-  // Choco chips — `type` is the plain description shown under the brand name.
   const CHIPS = [
-    { id: "dark-chips", name: "Midnight Bites", type: "Dark Chocolate Chips", image: "assets/images/chips/dark-chips.jpg", dot: "#2a150c" },
-    { id: "milk-chips", name: "Cocoa Drops", type: "Milk Chocolate Chips", image: "assets/images/chips/milk-chips.jpg", dot: "#7a4a2b" },
-    { id: "white-chips", name: "Snow Pearls", type: "White Chocolate Chips", image: "assets/images/chips/white-chips.jpg", dot: "#efe4d2" },
+    { id: "dark-chips", name: "Midnight Bites", type: "Dark Chocolate Chips", image: "assets/images/chips/dark-chips.webp", tone: "#2a150c" },
+    { id: "milk-chips", name: "Cocoa Drops", type: "Milk Chocolate Chips", image: "assets/images/chips/milk-chips.webp", tone: "#7a4a2b" },
+    { id: "white-chips", name: "Snow Pearls", type: "White Chocolate Chips", image: "assets/images/chips/white-chips.webp", tone: "#a07852" },
   ];
 
-  /* ======================================================================
-     3. CENTRAL ORDER STATE
-     ====================================================================== */
-  const STORAGE_KEY = "yazh_order_v2";
-  const defaultState = () => ({
-    // each item: { productId, weight, eggless, frostings: [ids], chips: [ids] }
-    cart: [],
-    customer: { name: "" },
-    // transient weight / egg choices per card before adding to order
-    cardWeights: {},
-    cardEggless: {},
-  });
-
-  let state = loadState();
-  // Brownie being customised; moved into state.cart once its chips step is done.
-  let draft = null;
-  let currentStep = 0; // 0 = not in flow; 1..3 = frosting, chips, summary
-
-  function loadState() {
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (raw) {
-        const saved = JSON.parse(raw);
-        const loaded = Object.assign(
-          defaultState(),
-          saved && typeof saved === "object" ? saved : {}
-        );
-        loaded.cart = Array.isArray(loaded.cart)
-          ? loaded.cart.map(cleanItem).filter(Boolean)
-          : [];
-        loaded.customer = {
-          name:
-            loaded.customer && typeof loaded.customer.name === "string"
-              ? loaded.customer.name
-              : "",
-        };
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(loaded));
-        return loaded;
-      }
-    } catch (_) {}
-    return defaultState();
-  }
-  function saveState() {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    } catch (_) {}
-  }
-
-  /* ======================================================================
-     4. HELPERS
-     ====================================================================== */
-  const $ = (s, c = document) => c.querySelector(s);
-  const $$ = (s, c = document) => Array.from(c.querySelectorAll(s));
-  const inr = (n) => "₹" + Number(n || 0).toLocaleString("en-IN");
-
-  function getProduct(id) {
-    return PRODUCTS.find((p) => p.id === id) || null;
-  }
-  function cardPrice(p, weight, eggless) {
-    return p.prices[weight] + (eggless ? CONFIG.egglessSurcharge[weight] || 0 : 0);
-  }
-  function frostingUnit(weight) {
-    return CONFIG.frostingPrices[weight] || 0;
-  }
-  function chipUnit(weight) {
-    return CONFIG.chipPrices[weight] || 0;
-  }
-  function itemTotals(item) {
-    const p = getProduct(item.productId);
-    const base = p ? p.prices[item.weight] : 0;
-    const eggless = item.eggless ? CONFIG.egglessSurcharge[item.weight] || 0 : 0;
-    const frostings = item.frostings.length * frostingUnit(item.weight);
-    const chips = item.chips.length * chipUnit(item.weight);
-    return { base, eggless, frostings, chips, total: base + eggless + frostings + chips };
-  }
-  function orderTotal() {
-    return state.cart.reduce((sum, item) => sum + itemTotals(item).total, 0);
-  }
-  // Drops anything stored locally that no longer matches the menu.
-  function cleanItem(item) {
-    if (!item || !getProduct(item.productId)) return null;
-    if (!WEIGHTS.some((w) => w.key === item.weight)) return null;
-    const ids = (list, picked) =>
-      (Array.isArray(picked) ? picked : []).filter((id) => list.some((x) => x.id === id));
-    return {
-      productId: item.productId,
-      weight: item.weight,
-      eggless: !!item.eggless,
-      frostings: ids(FROSTINGS, item.frostings),
-      chips: ids(CHIPS, item.chips),
-    };
-  }
-
-  // SVG fallback so the site looks intentional before real photos are added.
-  function placeholder(label, bg, accent, swirl) {
-    const svg =
-      `<svg xmlns='http://www.w3.org/2000/svg' width='600' height='480'>` +
-      `<defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'>` +
-      `<stop offset='0' stop-color='${bg}'/>` +
-      `<stop offset='1' stop-color='#241410'/></linearGradient></defs>` +
-      `<rect width='600' height='480' fill='url(#g)'/>` +
-      `<rect x='70' y='60' width='460' height='360' rx='34' fill='#1c0f0a' opacity='0.45'/>` +
-      (swirl
-        ? `<ellipse cx='300' cy='210' rx='170' ry='120' fill='${swirl}' opacity='0.92'/>` +
-          `<ellipse cx='300' cy='210' rx='120' ry='80' fill='${swirl}' opacity='0.6'/>`
-        : "") +
-      `<text x='300' y='250' fill='#F5EBDD' font-family='Georgia,serif' font-size='40' ` +
-      `font-weight='700' text-anchor='middle'>${label}</text>` +
-      `<text x='300' y='300' fill='${accent}' font-family='Arial,sans-serif' font-size='18' ` +
-      `letter-spacing='3' text-anchor='middle'>YAZH HOME BAKES</text></svg>`;
-    return "data:image/svg+xml;utf8," + encodeURIComponent(svg);
-  }
-  function imgOnError(fallback) {
-    return `this.onerror=null;this.src=&quot;${fallback}&quot;`;
-  }
-
-  /* ======================================================================
-     5. WhatsApp URL builders
-     ====================================================================== */
-  function waUrl(message) {
-    const num = CONFIG.whatsappNumber.replace(/\D/g, "");
-    return "https://wa.me/" + num + "?text=" + encodeURIComponent(message);
-  }
-
-  const ENQUIRY_MESSAGE =
-    "Hello Yazh Home Bakes!\n\n" +
-    "I came across your website and would like to enquire about your brownies.\n\n" +
-    "Could you please help me with some details?\n\n" +
-    "Thank you!";
-
-  const CUSTOM_ENQUIRY_MESSAGE =
-    "Hello Yazh Home Bakes!\n\n" +
-    "I'd love to enquire about a custom brownie order.\n\n" +
-    "Here's what I'm imagining:\n" +
-    "[Share your idea, occasion, design, or any details you have]\n\n" +
-    "Could you let me know what's possible and the price? Thank you!";
-
-  function notifyMessage(category) {
-    return (
-      "Hello Yazh Home Bakes!\n\n" +
-      "I'm interested in your upcoming " + category.name + ".\n" +
-      "Please let me know when they are available to order.\n\n" +
-      "Thank you!"
-    );
-  }
-
-  function buildOrderMessage() {
-    const names = (ids, list) =>
-      ids.map((id) => list.find((x) => x.id === id).name).join(", ") || "None";
-    const L = [
-      "Hello Yazh Home Bakes!",
-      "I'm *" + state.customer.name.trim() + "* and I'd like to place an order:",
-      "",
-    ];
-    state.cart.forEach((item, i) => {
-      L.push(
-        "*" + (i + 1) + ". " + getProduct(item.productId).name + "* (" +
-          item.weight + ", " + (item.eggless ? "Eggless" : "With egg") + ")"
-      );
-      L.push("Frosting: " + names(item.frostings, FROSTINGS));
-      L.push("Choco chips: " + names(item.chips, CHIPS));
-      L.push("Price: " + inr(itemTotals(item).total));
-      L.push("");
-    });
-    L.push("*Total: " + inr(orderTotal()) + "* + delivery charges");
-    L.push("");
-    L.push("Please confirm my order. Thank you!");
-    return L.join("\n");
-  }
-
-  /* ======================================================================
-     6. RENDER — product catalogue
-     ====================================================================== */
-  function productCard(p) {
-      const w = state.cardWeights[p.id] || "250g";
-      const eg = !!state.cardEggless[p.id];
-      const fb = placeholder(p.name, p.tone, "#A07852");
-      return `
-      <article class="product" data-product="${p.id}">
-        <div class="product__media">
-          <img src="${p.image}" alt="${p.name} brownie" loading="lazy"
-               onerror="${imgOnError(fb)}" />
-          ${p.premium ? `<span class="product__flag">Premium</span>` : ""}
-        </div>
-        <div class="product__body">
-          <h3 class="product__name">${p.name}</h3>
-          <p class="product__desc">${p.desc}</p>
-          <div class="egg-toggle" role="group" aria-label="Egg or eggless for ${p.name}">
-            <button type="button" class="egg-opt${eg ? "" : " is-active"}" data-egg="egg" aria-pressed="${!eg}">
-              <span>With Egg</span>
-            </button>
-            <button type="button" class="egg-opt${eg ? " is-active" : ""}" data-egg="eggless" aria-pressed="${eg}">
-              <span>Eggless</span><small data-egg-extra>+${inr(CONFIG.egglessSurcharge[w])}</small>
-            </button>
-          </div>
-          <div class="weights" role="group" aria-label="Choose weight for ${p.name}">
-            ${WEIGHTS.map(
-              (wt) => `
-              <button type="button" class="weight${wt.key === w ? " is-active" : ""}"
-                      data-weight="${wt.key}" aria-pressed="${wt.key === w}">
-                <span>${wt.label}</span>
-                <small data-wprice>${inr(cardPrice(p, wt.key, eg))}</small>
-              </button>`
-            ).join("")}
-          </div>
-          <div class="product__foot">
-            <div class="product__price">
-              <span>Price</span>
-              <strong data-price>${inr(cardPrice(p, w, eg))}</strong>
-            </div>
-            <button type="button" class="btn btn--primary" data-customise="${p.id}">
-              Customise &amp; Order
-            </button>
-          </div>
-        </div>
-      </article>`;
-  }
-
-  function renderProducts() {
-    const wrap = $("#productGrid");
-    if (!wrap) return;
-    wrap.innerHTML = PRODUCT_GROUPS.map((g) => {
-      const items = PRODUCTS.filter((p) => p.group === g.id);
-      return `
-      <section class="product-group" aria-labelledby="group-${g.id}">
-        <header class="group__head">
-          <h3 class="group__title" id="group-${g.id}">${g.title}</h3>
-          <p class="group__sub">${g.sub}</p>
-        </header>
-        <div class="product-grid">${items.map(productCard).join("")}</div>
-      </section>`;
-    }).join("");
-  }
-
-  /* ======================================================================
-     6b. RENDER — menu categories & coming soon
-     ====================================================================== */
+  // Illustrations for items without a photo yet.
   const ART = {
-    blondie:
-      `<svg viewBox="0 0 200 150" aria-hidden="true">` +
-      `<ellipse cx="100" cy="128" rx="78" ry="10" fill="#382319" opacity=".12"/>` +
-      `<path d="M38 62 100 40l62 22v44l-62 22-62-22Z" fill="#d9a866"/>` +
-      `<path d="M38 62 100 84l62-22-62-22Z" fill="#ecc589"/>` +
-      `<path d="M100 84v44l62-22V62Z" fill="#c48f4c"/>` +
-      `<circle cx="82" cy="60" r="5" fill="#fff8ec"/><circle cx="110" cy="54" r="4" fill="#fff8ec"/>` +
-      `<circle cx="124" cy="68" r="5" fill="#fff8ec"/><circle cx="96" cy="72" r="3.5" fill="#fff8ec"/></svg>`,
     cookie:
       `<svg viewBox="0 0 200 150" aria-hidden="true">` +
       `<ellipse cx="100" cy="132" rx="62" ry="9" fill="#382319" opacity=".12"/>` +
@@ -441,703 +315,1135 @@
       `<circle cx="100" cy="14" r="6" fill="#a83a32"/></svg>`,
   };
 
-  function renderTabs() {
-    const tabs = $("#menuTabs");
-    if (!tabs) return;
-    tabs.innerHTML = CATEGORIES.map((c, i) => {
-      const soon = c.status !== "available";
-      return `
-      <button type="button" class="tab${i === 0 ? " is-active" : ""}" role="tab"
-              id="tab-${c.id}" data-tab="${c.id}" aria-selected="${i === 0}">
-        <span class="tab__name">${c.name}</span>
-        <span class="tab__meta${soon ? " tab__meta--soon" : ""}">${soon ? "Coming soon" : "Order now"}</span>
-      </button>`;
-    }).join("");
+  /* ======================================================================
+     3. HELPERS
+     ====================================================================== */
+  const $ = (s, c = document) => c.querySelector(s);
+  const $$ = (s, c = document) => Array.from(c.querySelectorAll(s));
+  const inr = (n) => "₹" + Number(n || 0).toLocaleString("en-IN");
+  const hasKey = (obj, key) => Object.prototype.hasOwnProperty.call(obj, key);
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+  function escapeHtml(value) {
+    return String(value).replace(/[&<>"']/g, (ch) => ({
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#39;",
+    })[ch]);
   }
 
-  function showTab(id) {
-    const cat = CATEGORIES.find((c) => c.id === id);
-    if (!cat) return;
-    $$(".tab").forEach((t) => {
-      const on = t.dataset.tab === id;
-      t.classList.toggle("is-active", on);
-      t.setAttribute("aria-selected", String(on));
-    });
-    const live = $("#panel-brownies");
-    const soon = $("#panel-soon");
-    const isSoon = cat.status !== "available";
-    live.hidden = isSoon;
-    soon.hidden = !isSoon;
-    if (isSoon) {
-      soon.setAttribute("aria-labelledby", "tab-" + cat.id);
-      soon.innerHTML = `
-        <div class="soon-panel">
-          <div class="soon-panel__art">${ART[cat.art] || ""}</div>
-          <div class="soon-panel__body">
-            <span class="soon-badge">Coming soon</span>
-            <h3>${cat.name}</h3>
-            <p class="soon-panel__tag">${cat.tagline}</p>
-            <p>${cat.desc}</p>
-            <div class="soon-panel__actions">
-              <a class="btn btn--whats" href="${waUrl(notifyMessage(cat))}" target="_blank" rel="noopener">Notify me on WhatsApp</a>
-              <button type="button" class="btn btn--outline" data-tab-go="brownies">Order brownies today</button>
-            </div>
-          </div>
-        </div>`;
+  const getCategory = (id) => CATEGORIES.find((c) => c.id === id) || null;
+  const getProduct = (id) => PRODUCTS.find((p) => p.id === id) || null;
+  const getGroup = (id) => PRODUCT_GROUPS.find((g) => g.id === id) || null;
+  const productsIn = (categoryId) => PRODUCTS.filter((p) => p.category === categoryId);
+  const weightsOf = (product) => Object.keys(product.prices);
+  const availableCategories = () => CATEGORIES.filter((c) => c.status === "available");
+
+  function minPrice(products) {
+    return Math.min(...products.flatMap((p) => Object.values(p.prices)));
+  }
+  // "Black Forest" → "Black Forest Cake"; "Classic Blondie" stays as is.
+  function displayName(product) {
+    const single = getCategory(product.category).single;
+    return product.name.toLowerCase().includes(single.toLowerCase())
+      ? product.name
+      : product.name + " " + single;
+  }
+
+  function placeholder(label, tone) {
+    const svg =
+      `<svg xmlns='http://www.w3.org/2000/svg' width='600' height='600'>` +
+      `<defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'>` +
+      `<stop offset='0' stop-color='${tone}'/><stop offset='1' stop-color='#241410'/>` +
+      `</linearGradient></defs><rect width='600' height='600' fill='url(#g)'/>` +
+      `<text x='300' y='300' fill='#F5EBDD' font-family='Georgia,serif' font-size='40' ` +
+      `font-weight='700' text-anchor='middle'>${escapeHtml(label)}</text>` +
+      `<text x='300' y='350' fill='#EADBC8' font-family='Arial,sans-serif' font-size='18' ` +
+      `letter-spacing='3' text-anchor='middle'>YAZH HAVEN BAKES</text></svg>`;
+    return "data:image/svg+xml;utf8," + encodeURIComponent(svg);
+  }
+
+  // Photo when available, otherwise the illustration.
+  function mediaHtml(item, alt, loading) {
+    if (item.image) {
+      return `<img src="${item.image}" alt="${escapeHtml(alt)}" loading="${loading}" decoding="async" data-fb="${escapeHtml(item.name)}" data-tone="${item.tone || "#4a2c1a"}" />`;
     }
-  }
-
-  function renderSoonGrid() {
-    const grid = $("#soonGrid");
-    if (!grid) return;
-    grid.innerHTML = CATEGORIES.filter((c) => c.status !== "available")
-      .map(
-        (c) => `
-      <article class="soon-card soon-card--${c.art}">
-        <span class="soon-badge">Coming soon</span>
-        <div class="soon-card__art">${ART[c.art] || ""}</div>
-        <h3>${c.name}</h3>
-        <p class="soon-card__tag">${c.tagline}</p>
-        <p class="soon-card__desc">${c.desc}</p>
-        <a class="soon-card__link" href="${waUrl(notifyMessage(c))}" target="_blank" rel="noopener">
-          Notify me <span aria-hidden="true">&rarr;</span>
-        </a>
-      </article>`
-      )
-      .join("");
-  }
-
-  function goToMenu(tabId) {
-    showTab(tabId || "brownies");
-    const el = $("#menu");
-    if (el) el.scrollIntoView({ behavior: "smooth" });
+    const label = alt ? `role="img" aria-label="${escapeHtml(alt)}"` : `aria-hidden="true"`;
+    return `<span class="art" ${label}>${ART[item.art] || ""}</span>`;
   }
 
   /* ======================================================================
-     7. RENDER — order flow (frosting / chips / summary)
+     4. PRICING  —  one place for every total on the site
      ====================================================================== */
-  function updateCard(card) {
-    const pid = card.dataset.product;
-    const p = getProduct(pid);
-    if (!p) return;
-    const w = state.cardWeights[pid] || "250g";
-    const eg = !!state.cardEggless[pid];
-    $$(".weight", card).forEach((b) => {
-      const on = b.dataset.weight === w;
-      b.classList.toggle("is-active", on);
-      b.setAttribute("aria-pressed", String(on));
-      $("[data-wprice]", b).textContent = inr(cardPrice(p, b.dataset.weight, eg));
+  const frostingUnit = (weight) => CONFIG.frostingPrices[weight] || 0;
+  const chipUnit = (weight) => CONFIG.chipPrices[weight] || 0;
+  // A frosting's own `prices` override the standard frosting rate.
+  function frostingPrice(id, weight) {
+    const f = FROSTINGS.find((x) => x.id === id);
+    return (f && f.prices ? f.prices[weight] : frostingUnit(weight)) || 0;
+  }
+  const egglessExtra = (product, weight) =>
+    (getCategory(product.category).egglessExtra || {})[weight] || 0;
+
+  function unitPrice(item) {
+    const p = getProduct(item.productId);
+    if (!p) return 0;
+    return (
+      p.prices[item.weight] +
+      (item.eggless ? egglessExtra(p, item.weight) : 0) +
+      item.frostings.reduce((sum, id) => sum + frostingPrice(id, item.weight), 0) +
+      item.chips.length * chipUnit(item.weight)
+    );
+  }
+  const lineTotal = (item) => unitPrice(item) * item.qty;
+  const eggLabel = (item) => {
+    if (!item.eggless) return "With egg";
+    const extra = egglessExtra(getProduct(item.productId), item.weight);
+    return extra ? "Eggless (+" + inr(extra) + ")" : "Eggless";
+  };
+  const orderTotal = () => state.cart.reduce((sum, item) => sum + lineTotal(item), 0);
+  const itemCount = () => state.cart.reduce((sum, item) => sum + item.qty, 0);
+
+  /* ======================================================================
+     5. ORDER STATE  +  localStorage
+     ====================================================================== */
+  const STORAGE_KEY = "yazh_order_v3";
+  const LEGACY_KEY = "yazh_order_v2";
+  const defaultState = () => ({ cart: [], customer: { name: "" } });
+
+  function clampQty(value) {
+    const n = Math.floor(Number(value));
+    if (!Number.isFinite(n) || n < 1) return 1;
+    return Math.min(n, CONFIG.maxQty);
+  }
+  function cleanMessage(value) {
+    if (typeof value !== "string") return "";
+    return value
+      .replace(/[\u0000-\u001f\u007f]/g, " ")
+      .replace(/\s+/g, " ")
+      .trim()
+      .slice(0, CONFIG.cakeMessageMax)
+      .trim();
+  }
+  // Rebuilds an order line from stored/draft data, dropping anything off-menu.
+  function cleanItem(raw) {
+    if (!raw || typeof raw !== "object") return null;
+    const p = getProduct(raw.productId);
+    if (!p || !hasKey(p.prices, raw.weight)) return null;
+    const cat = getCategory(p.category);
+    const pick = (list, ids) =>
+      Array.isArray(ids) ? list.filter((x) => ids.includes(x.id)).map((x) => x.id) : [];
+    const frostings = cat.addons ? pick(FROSTINGS, raw.frostings) : [];
+    return {
+      productId: p.id,
+      weight: raw.weight,
+      eggless: raw.eggless === true,
+      frostings,
+      chips: cat.addons && frostings.length ? pick(CHIPS, raw.chips) : [],
+      message: cat.message ? cleanMessage(raw.message) : "",
+      qty: clampQty(raw.qty),
+    };
+  }
+  const lineKey = (item) =>
+    [item.productId, item.weight, item.eggless ? 1 : 0, item.frostings.join("+"), item.chips.join("+"), item.message].join("|");
+
+  function mergeLines(lines) {
+    const out = [];
+    lines.forEach((item) => {
+      const same = out.find((x) => lineKey(x) === lineKey(item));
+      if (same) same.qty = clampQty(same.qty + item.qty);
+      else out.push(item);
     });
-    $$(".egg-opt", card).forEach((b) => {
-      const on = (b.dataset.egg === "eggless") === eg;
-      b.classList.toggle("is-active", on);
-      b.setAttribute("aria-pressed", String(on));
-    });
-    $("[data-egg-extra]", card).textContent = "+" + inr(CONFIG.egglessSurcharge[w]);
-    $("[data-price]", card).textContent = inr(cardPrice(p, w, eg));
+    return out;
   }
 
-  function renderFrostings() {
-    const wrap = $("#frostingGrid");
-    if (!wrap || !draft) return;
-    wrap.innerHTML = FROSTINGS.map((f) => {
-      const active = draft.frostings.includes(f.id);
-      const fb = placeholder(f.name, "#3a2114", "#A07852", f.swirl);
-      return `
-      <button type="button" class="option${active ? " is-selected" : ""}" data-frosting="${f.id}"
-              aria-pressed="${active}">
-        <span class="option__check" aria-hidden="true">✓</span>
-        <span class="option__media">
-          <img src="${f.image}" alt="${f.name} (${f.type}) spread on a brownie" loading="lazy"
-               onerror="${imgOnError(fb)}" />
-        </span>
-        <span class="option__info">
-          <span class="option__text">
-            <span class="option__name">${f.name}</span>
-            <span class="option__type">${f.type}</span>
-          </span>
-          <span class="option__price">${inr(frostingUnit(draft.weight))}</span>
-        </span>
-      </button>`;
-    }).join("");
-    updateFrostingMeta();
-  }
-
-  function renderChips() {
-    const wrap = $("#chipsGrid");
-    if (!wrap || !draft) return;
-    wrap.innerHTML = CHIPS.map((c) => {
-      const active = draft.chips.includes(c.id);
-      const fb = placeholder(c.name, "#4a2e1c", "#A07852", c.dot);
-      return `
-      <button type="button" class="option${active ? " is-selected" : ""}" data-chip="${c.id}"
-              aria-pressed="${active}">
-        <span class="option__check" aria-hidden="true">✓</span>
-        <span class="option__media">
-          <img src="${c.image}" alt="${c.name} (${c.type}) on a brownie" loading="lazy"
-               onerror="${imgOnError(fb)}" />
-        </span>
-        <span class="option__info">
-          <span class="option__text">
-            <span class="option__name">${c.name}</span>
-            <span class="option__type">${c.type}</span>
-          </span>
-          <span class="option__price">${inr(chipUnit(draft.weight))}</span>
-        </span>
-      </button>`;
-    }).join("");
-    updateChipsMeta();
-  }
-
-  function updateFrostingMeta() {
-    if (!draft) return;
-    const unit = frostingUnit(draft.weight);
-    const count = $("#frostingCount");
-    const sub = $("#frostingSubtotal");
-    if (count) count.textContent = draft.frostings.length;
-    if (sub) sub.textContent = inr(draft.frostings.length * unit);
-    const rate = $("#frostingRate");
-    if (rate) rate.textContent = inr(unit) + " (" + draft.weight + " brownie)";
-  }
-  function updateChipsMeta() {
-    if (!draft) return;
-    const unit = chipUnit(draft.weight);
-    const count = $("#chipsCount");
-    const sub = $("#chipsSubtotal");
-    if (count) count.textContent = draft.chips.length;
-    if (sub) sub.textContent = inr(draft.chips.length * unit);
-    const rate = $("#chipsRate");
-    if (rate) rate.textContent = inr(unit) + " (" + draft.weight + " brownie)";
-  }
-
-  function updateDraftLabel() {
-    if (!draft) return;
-    const label =
-      getProduct(draft.productId).name + " · " + draft.weight + " · " +
-      (draft.eggless ? "Eggless" : "With egg");
-    $$("[data-draft-label]").forEach((el) => {
-      el.textContent = label;
-    });
-  }
-
-  function renderSummary() {
-    const box = $("#summaryBody");
-    if (!box) return;
-    const empty = state.cart.length === 0;
-    $("#custForm").hidden = empty;
-    $("#placeOrder").disabled = empty;
-
-    if (empty) {
-      box.innerHTML = `<p class="summary__empty">Your order is empty. Add a brownie to get started.</p>`;
-      return;
+  function readStored(key) {
+    try {
+      const raw = localStorage.getItem(key);
+      return raw ? JSON.parse(raw) : null;
+    } catch (_) {
+      return null;
     }
+  }
+  function loadState() {
+    const saved = readStored(STORAGE_KEY) || readStored(LEGACY_KEY);
+    const next = defaultState();
+    if (saved && typeof saved === "object") {
+      if (Array.isArray(saved.cart)) next.cart = mergeLines(saved.cart.map(cleanItem).filter(Boolean));
+      if (saved.customer && typeof saved.customer.name === "string") {
+        next.customer.name = saved.customer.name.slice(0, 60);
+      }
+    }
+    return next;
+  }
+  function saveState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      localStorage.removeItem(LEGACY_KEY);
+    } catch (_) {}
+  }
 
-    const items = state.cart
-      .map((item, i) => {
-        const p = getProduct(item.productId);
-        const t = itemTotals(item);
-        const addons = (ids, list, unit) =>
-          ids
-            .map((id) => {
-              const x = list.find((y) => y.id === id);
-              return `<li><span>${x.name}<small>${x.type}</small></span><span>${inr(unit)}</span></li>`;
-            })
-            .join("");
+  let state = loadState();
+  saveState();
+
+  function addLine(item) {
+    const same = state.cart.find((x) => lineKey(x) === lineKey(item));
+    if (same) same.qty = clampQty(same.qty + item.qty);
+    else state.cart.push(item);
+  }
+  function replaceLine(index, item) {
+    state.cart[index] = item;
+    const twin = state.cart.findIndex((x, i) => i !== index && lineKey(x) === lineKey(item));
+    if (twin >= 0) {
+      state.cart[twin].qty = clampQty(state.cart[twin].qty + item.qty);
+      state.cart.splice(index, 1);
+    }
+  }
+
+  /* ======================================================================
+     6. WHATSAPP
+     ====================================================================== */
+  function waUrl(message) {
+    return "https://wa.me/" + CONFIG.whatsappNumber.replace(/\D/g, "") + "?text=" + encodeURIComponent(message);
+  }
+
+  const ENQUIRY_MESSAGE =
+    "Hello Yazh Haven Bakes!\n\n" +
+    "I came across your website and would like to enquire about your cakes and brownies.\n\n" +
+    "Could you please help me with some details?\n\n" +
+    "Thank you!";
+
+  const CUSTOM_ENQUIRY_MESSAGE =
+    "Hello Yazh Haven Bakes!\n\n" +
+    "I'd love to enquire about a custom order (cake / brownies).\n\n" +
+    "Here's what I'm imagining:\n" +
+    "[Occasion, date, design, size or any details you have]\n\n" +
+    "Could you let me know what's possible and the price? Thank you!";
+
+  function notifyMessage(category) {
+    return (
+      "Hello Yazh Haven Bakes!\n\n" +
+      "I'm interested in your upcoming " + category.name + ".\n" +
+      "Please let me know when they are available to order.\n\n" +
+      "Thank you!"
+    );
+  }
+
+  function realChocolateMessage(category) {
+    return (
+      "Hello Yazh Haven Bakes!\n\n" +
+      "I'd like a " + category.single.toLowerCase() + " made with real chocolate.\n" +
+      category.single + ": [e.g. Dutch Truffle]\n" +
+      "Size: [500g / 1kg]\n" +
+      "Egg or eggless: [ ]\n\n" +
+      "Could you please share the price? Thank you!"
+    );
+  }
+
+  function biggerSizeMessage(product) {
+    const sizes = weightsOf(product);
+    return (
+      "Hello Yazh Haven Bakes!\n\n" +
+      "I'd like to order " + displayName(product) + " in a size bigger than " + sizes[sizes.length - 1] + ".\n" +
+      "Size needed: [e.g. 2kg / 4kg]\n" +
+      "Egg or eggless: [ ]\n\n" +
+      "Could you please share the price? Thank you!"
+    );
+  }
+
+  function buildOrderMessage() {
+    const names = (ids, list) => ids.map((id) => list.find((x) => x.id === id).name).join(", ") || "None";
+    const L = [
+      "Hello Yazh Haven Bakes!",
+      "I'm *" + state.customer.name.trim() + "* and I'd like to place an order:",
+      "",
+    ];
+    state.cart.forEach((item, i) => {
+      const p = getProduct(item.productId);
+      const cat = getCategory(p.category);
+      const unit = unitPrice(item);
+      L.push("*" + (i + 1) + ". " + displayName(p) + "*" + (item.qty > 1 ? " × " + item.qty : ""));
+      L.push("Size: " + item.weight + " · " + eggLabel(item));
+      if (cat.addons) {
+        L.push("Frosting: " + names(item.frostings, FROSTINGS));
+        L.push("Choco chips: " + names(item.chips, CHIPS));
+      }
+      if (cat.message) L.push("Message on cake: " + (item.message ? "\"" + item.message + "\"" : "None"));
+      L.push("Price: " + inr(unit * item.qty) + (item.qty > 1 ? " (" + inr(unit) + " each)" : ""));
+      L.push("");
+    });
+    L.push("*Total: " + inr(orderTotal()) + "* + delivery charges");
+    L.push("");
+    L.push("Please confirm my order. Thank you!");
+    return L.join("\n");
+  }
+
+  /* ======================================================================
+     7. RENDER — hero picks, category tabs, product cards, coming soon
+     ====================================================================== */
+  function renderPicks() {
+    const wrap = $("#heroPicks");
+    if (!wrap) return;
+    wrap.innerHTML = availableCategories()
+      .map((c) => `
+      <button type="button" class="pick" data-category="${c.id}">
+        <span class="pick__media">${mediaHtml({ image: c.image, art: c.art, name: c.name }, "", "eager")}</span>
+        <span class="pick__name">${c.name}</span>
+      </button>`)
+      .join("");
+  }
+
+  function renderTabs() {
+    const tabs = $("#catTabs");
+    if (!tabs) return;
+    tabs.innerHTML = availableCategories()
+      .map((c) => `
+      <button type="button" role="tab" class="cat-tab" id="tab-${c.id}" data-tab="${c.id}"
+              aria-controls="panel-${c.id}" aria-selected="false" tabindex="-1">
+        <span class="cat-tab__name">${c.name}</span>
+      </button>`)
+      .join("");
+  }
+
+  function cardHtml(p, grouped) {
+    const group = getGroup(p.group);
+    const weights = weightsOf(p);
+    const heading = grouped ? "h4" : "h3";
+    return `
+      <article class="product product--${p.category}" data-product="${p.id}">
+        <div class="product__media">
+          ${mediaHtml(p, displayName(p), "lazy")}
+          ${p.flag ? `<span class="product__flag">${p.flag}</span>` : ""}
+          <span class="product__incart" data-incart hidden></span>
+        </div>
+        <div class="product__body">
+          ${group ? `<p class="product__source">${group.cardLabel}</p>` : ""}
+          <${heading} class="product__name">${p.name}</${heading}>
+          <p class="product__desc">${p.desc}</p>
+          <div class="product__foot">
+            <p class="product__price">
+              <span>${weights.length > 1 ? "From" : weights[0]}</span>
+              <strong>${inr(minPrice([p]))}</strong>
+            </p>
+            <button type="button" class="btn btn--add product__add" data-add="${p.id}" aria-label="Add ${p.name}" aria-haspopup="dialog">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add
+            </button>
+          </div>
+        </div>
+      </article>`;
+  }
+
+  function gridHtml(products, grouped) {
+    const single = products.length === 1 ? " product-grid--single" : "";
+    return `<div class="product-grid${single}">${products.map((p) => cardHtml(p, grouped)).join("")}</div>`;
+  }
+
+  function renderPanels() {
+    const wrap = $("#catPanels");
+    if (!wrap) return;
+    wrap.innerHTML = availableCategories()
+      .map((c) => {
+        const products = productsIn(c.id);
+        const groups = PRODUCT_GROUPS.filter((g) => g.category === c.id);
+        const body = groups.length
+          ? groups
+              .map((g) => `
+              <section class="product-group" aria-labelledby="group-${g.id}">
+                <header class="group__head">
+                  <h3 class="group__title" id="group-${g.id}">${g.title}</h3>
+                  <p class="group__sub">${g.sub}</p>
+                </header>
+                ${gridHtml(products.filter((p) => p.group === g.id), true)}
+              </section>`)
+              .join("")
+          : gridHtml(products, false);
         return `
-        <div class="cart-item">
-          <div class="cart-item__head">
-            <div>
-              <h4>${i + 1}. ${p.name}</h4>
-              <span class="muted">${item.weight} · ${item.eggless ? "Eggless" : "With egg"}</span>
-            </div>
-            <strong>${inr(t.total)}</strong>
-          </div>
-          <ul class="sum-list">
-            <li><span>Brownie</span><span>${inr(t.base)}</span></li>
-            ${item.eggless ? `<li><span>Eggless preparation</span><span>${inr(t.eggless)}</span></li>` : ""}
-            ${addons(item.frostings, FROSTINGS, frostingUnit(item.weight))}
-            ${addons(item.chips, CHIPS, chipUnit(item.weight))}
-          </ul>
-          <div class="cart-item__actions">
-            <button type="button" data-edit="${i}">Edit</button>
-            <button type="button" data-remove="${i}">Remove</button>
-          </div>
+        <div class="cat-panel" id="panel-${c.id}" role="tabpanel" aria-labelledby="tab-${c.id}" hidden>
+          ${c.note ? `<p class="cat-note">${c.note} <a href="${waUrl(realChocolateMessage(c))}" target="_blank" rel="noopener">Ask on WhatsApp</a></p>` : ""}
+          ${body}
         </div>`;
       })
       .join("");
+  }
 
-    box.innerHTML = `
-      ${items}
-
-      <div class="sum-row sum-row--total">
-        <span>Order subtotal</span>
-        <strong>${inr(orderTotal())}</strong>
-      </div>
-
-      <div class="sum-delivery">
-        <p class="delivery-note">${CONFIG.deliveryMessage}</p>
-        <div class="sum-row">
-          <span>Delivery</span>
-          <strong class="to-confirm">To be confirmed</strong>
+  function renderSoon() {
+    const grid = $("#soonGrid");
+    if (!grid) return;
+    const soon = CATEGORIES.filter((c) => c.status === "coming-soon");
+    grid.closest(".soon").hidden = soon.length === 0;
+    grid.innerHTML = soon
+      .map((c) => `
+      <article class="soon-card">
+        <div class="soon-card__art">${ART[c.art] || ""}</div>
+        <div class="soon-card__body">
+          <span class="soon-badge">Coming soon</span>
+          <h3>${c.name}</h3>
+          <p class="soon-card__tag">${c.tagline}</p>
+          <p class="soon-card__desc">${c.desc}</p>
+          <a class="soon-card__link" href="${waUrl(notifyMessage(c))}" target="_blank" rel="noopener">
+            Notify me <span aria-hidden="true">&rarr;</span>
+          </a>
         </div>
-      </div>
+      </article>`)
+      .join("");
+  }
 
-      <div class="sum-row sum-row--final">
-        <span>Final amount</span>
-        <strong>${inr(orderTotal())} + applicable delivery charges</strong>
+  /* ======================================================================
+     8. CATEGORY NAVIGATION
+     ====================================================================== */
+  let activeCategory = availableCategories()[0].id;
+
+  function showCategory(id) {
+    if (!getCategory(id) || getCategory(id).status !== "available") return;
+    activeCategory = id;
+    $$(".cat-tab").forEach((tab) => {
+      const on = tab.dataset.tab === id;
+      tab.classList.toggle("is-active", on);
+      tab.setAttribute("aria-selected", String(on));
+      tab.tabIndex = on ? 0 : -1;
+    });
+    $$(".cat-panel").forEach((panel) => {
+      panel.hidden = panel.id !== "panel-" + id;
+    });
+  }
+
+  function scrollToMenu() {
+    const start = $("#menuStart");
+    if (start) start.scrollIntoView({ behavior: reduceMotion.matches ? "auto" : "smooth", block: "start" });
+  }
+
+  function goToCategory(id) {
+    closeAllDialogs();
+    closeNav();
+    showCategory(id || activeCategory);
+    scrollToMenu();
+  }
+
+  /* ======================================================================
+     9. DIALOGS  —  item sheet, cart sheet
+     Opening a dialog adds a history entry so the phone's Back button
+     closes it instead of leaving the site.
+     ====================================================================== */
+  const dialogStack = [];
+  const openers = new WeakMap();
+  const closedByHistory = new WeakSet();
+  const skipHistoryBack = new WeakSet();
+  let ignorePops = 0;
+
+  if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+  // A reload while a sheet was open leaves its history entry behind; drop it.
+  if (history.state && history.state.yazhDialog) history.replaceState(null, "");
+
+  function openDialog(dialog) {
+    if (!dialog || dialog.open) return;
+    openers.set(dialog, document.activeElement instanceof HTMLElement ? document.activeElement : null);
+    dialog.showModal();
+    dialogStack.push(dialog);
+    document.documentElement.classList.add("is-locked");
+    try {
+      history.pushState({ yazhDialog: dialog.id }, "");
+    } catch (_) {}
+  }
+
+  function closeDialog(dialog) {
+    if (dialog && dialog.open) dialog.close();
+  }
+
+  function closeAllDialogs() {
+    const open = dialogStack.filter((d) => d.open);
+    if (!open.length) return;
+    open.forEach((d) => skipHistoryBack.add(d));
+    open.reverse().forEach((d) => d.close());
+    if (history.state && history.state.yazhDialog) {
+      ignorePops++;
+      history.go(-open.length);
+    }
+  }
+
+  function onDialogClose(event) {
+    const dialog = event.currentTarget;
+    const index = dialogStack.indexOf(dialog);
+    if (index >= 0) dialogStack.splice(index, 1);
+    if (!dialogStack.length) document.documentElement.classList.remove("is-locked");
+
+    if (closedByHistory.has(dialog)) {
+      closedByHistory.delete(dialog);
+    } else if (skipHistoryBack.has(dialog)) {
+      skipHistoryBack.delete(dialog);
+    } else if (history.state && history.state.yazhDialog === dialog.id) {
+      ignorePops++;
+      history.back();
+    }
+
+    if (dialog.id === "itemSheet") draft = null;
+
+    const opener = openers.get(dialog);
+    openers.delete(dialog);
+    if (opener && opener.isConnected) {
+      opener.focus({ preventScroll: true });
+    } else {
+      const top = dialogStack[dialogStack.length - 1];
+      const fallback = top && $(".sheet__close", top);
+      if (fallback) fallback.focus({ preventScroll: true });
+    }
+  }
+
+  window.addEventListener("popstate", () => {
+    if (ignorePops > 0) {
+      ignorePops--;
+      return;
+    }
+    const top = dialogStack[dialogStack.length - 1];
+    if (top && top.open) {
+      closedByHistory.add(top);
+      top.close();
+    }
+  });
+
+  /* ======================================================================
+     10. ITEM SHEET  —  size, egg/eggless, add-ons, cake message, quantity
+     ====================================================================== */
+  const itemSheet = $("#itemSheet");
+  const itemForm = $("#itemForm");
+  let draft = null;
+
+  function openItem(productId, editIndex) {
+    const p = getProduct(productId);
+    if (!p) return;
+    const source = Number.isInteger(editIndex) ? state.cart[editIndex] : null;
+    draft = source
+      ? Object.assign({}, source, { frostings: source.frostings.slice(), chips: source.chips.slice(), editIndex })
+      : {
+          productId: p.id,
+          weight: weightsOf(p)[0],
+          eggless: false,
+          frostings: [],
+          chips: [],
+          message: "",
+          qty: 1,
+          editIndex: null,
+        };
+    renderItem();
+    openDialog(itemSheet);
+    $(".sheet__scroll", itemSheet).scrollTop = 0;
+  }
+
+  function addonRows(kind, list, selected) {
+    return list
+      .map((x) => `
+      <label class="addon">
+        <input type="checkbox" name="${kind}" value="${x.id}"${selected.includes(x.id) ? " checked" : ""} />
+        <button type="button" class="addon__media addon__zoom" data-zoom="${kind}" data-zoom-id="${x.id}" aria-label="See ${escapeHtml(x.name)} close up">
+          ${mediaHtml(x, "", "lazy")}
+          <span class="addon__zoom-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6" /><path d="m20 20-4.5-4.5M11 8.5v5M8.5 11h5" /></svg></span>
+        </button>
+        <span class="addon__text">
+          <span class="addon__name">${x.name}</span>
+          <span class="addon__type">${x.type}</span>
+        </span>
+        <span class="addon__price">+<span data-rate="${kind}" data-rate-id="${x.id}"></span></span>
+        <span class="addon__check" aria-hidden="true"></span>
+      </label>`)
+      .join("");
+  }
+
+  function renderItem() {
+    const p = getProduct(draft.productId);
+    const cat = getCategory(p.category);
+    const group = getGroup(p.group);
+    const weights = weightsOf(p);
+    const hasEgglessExtra = Boolean(cat.egglessExtra);
+
+    $("#itemMedia").innerHTML = mediaHtml(p, displayName(p), "eager");
+    $("#itemMedia").className = "item-media item-media--" + p.category;
+    $("#itemKicker").textContent = group ? group.cardLabel : cat.single + (p.flag ? " · " + p.flag : "");
+    $("#itemName").textContent = p.name;
+    $("#itemDesc").textContent = p.desc;
+
+    let html = `
+      <fieldset class="opt">
+        <legend class="opt__legend">
+          <span class="opt__title">Size</span>
+          <span class="opt__hint">${weights.length > 1 ? "Choose one" : "One size"}</span>
+        </legend>
+        <div class="pills pills--${Math.min(weights.length, 3)}">
+          ${weights
+            .map((w) => `
+            <label class="pill">
+              <input type="radio" name="weight" value="${w}"${w === draft.weight ? " checked" : ""} />
+              <span class="pill__face"><span class="pill__main">${w}</span><span class="pill__sub" data-size-price="${w}">${inr(p.prices[w])}</span></span>
+            </label>`)
+            .join("")}
+        </div>
+        <p class="opt__note">
+          Need more than ${weights[weights.length - 1]}, like 2kg or 4kg? We bake any size.
+          <a href="${waUrl(biggerSizeMessage(p))}" target="_blank" rel="noopener">Ask on WhatsApp</a>
+        </p>
+      </fieldset>
+      <fieldset class="opt">
+        <legend class="opt__legend">
+          <span class="opt__title">Egg or eggless</span>
+          <span class="opt__hint"${hasEgglessExtra ? " data-eggless-hint" : ""}>Same price</span>
+        </legend>
+        <div class="pills pills--2">
+          <label class="pill">
+            <input type="radio" name="egg" value="egg"${draft.eggless ? "" : " checked"} />
+            <span class="pill__face pill__face--row"><i class="diet diet--egg" aria-hidden="true"></i>With Egg</span>
+          </label>
+          <label class="pill">
+            <input type="radio" name="egg" value="eggless"${draft.eggless ? " checked" : ""} />
+            <span class="pill__face pill__face--row"><i class="diet diet--eggless" aria-hidden="true"></i>Eggless${hasEgglessExtra ? `<span class="pill__extra" data-eggless-extra></span>` : ""}</span>
+          </label>
+        </div>
+      </fieldset>`;
+
+    if (cat.addons) {
+      html += `
+      <fieldset class="opt">
+        <legend class="opt__legend">
+          <span class="opt__title">Add frosting</span>
+          <span class="opt__hint">Optional · from <b data-rate="frosting"></b></span>
+        </legend>
+        <div class="addons">${addonRows("frosting", FROSTINGS, draft.frostings)}</div>
+      </fieldset>
+      <fieldset class="opt">
+        <legend class="opt__legend">
+          <span class="opt__title">Add choco chips</span>
+          <span class="opt__hint">Optional · <b data-rate="chip"></b> each</span>
+        </legend>
+        <p class="opt__lock" id="chipLock">Choose a frosting first, then sprinkle choco chips on top.</p>
+        <div class="addons" id="chipList">${addonRows("chip", CHIPS, draft.chips)}</div>
+      </fieldset>`;
+    }
+
+    if (cat.message) {
+      html += `
+      <div class="opt">
+        <div class="opt__legend">
+          <label class="opt__title" for="itemMessage">Message on cake</label>
+          <span class="opt__hint">Optional · Free</span>
+        </div>
+        <input class="opt__input" id="itemMessage" name="message" type="text" maxlength="${CONFIG.cakeMessageMax}"
+               autocomplete="off" placeholder="e.g. Happy Birthday Amma" value="${escapeHtml(draft.message)}" />
+        <small class="opt__count"><span id="itemMessageCount">0</span>/${CONFIG.cakeMessageMax}</small>
       </div>`;
+    }
 
-    // restore customer inputs
+    $("#itemOptions").innerHTML = html;
+    syncItem();
+  }
+
+  function syncItem() {
+    if (!draft) return;
+    const p = getProduct(draft.productId);
+    $$("[data-size-price]", itemForm).forEach((el) => {
+      const w = el.dataset.sizePrice;
+      el.textContent = inr(p.prices[w] + (draft.eggless ? egglessExtra(p, w) : 0));
+    });
+    const extra = egglessExtra(p, draft.weight);
+    $$("[data-eggless-hint]", itemForm).forEach((el) => (el.textContent = "Eggless +" + inr(extra) + " for " + draft.weight));
+    $$("[data-eggless-extra]", itemForm).forEach((el) => (el.textContent = "+" + inr(extra)));
+    $$('[data-rate="frosting"]', itemForm).forEach((el) => {
+      const id = el.dataset.rateId;
+      el.textContent = inr(id ? frostingPrice(id, draft.weight) : frostingUnit(draft.weight));
+    });
+    $$('[data-rate="chip"]', itemForm).forEach((el) => (el.textContent = inr(chipUnit(draft.weight))));
+
+    const chipList = $("#chipList");
+    if (chipList) {
+      const locked = draft.frostings.length === 0;
+      chipList.hidden = locked;
+      $("#chipLock").hidden = !locked;
+    }
+    const count = $("#itemMessageCount");
+    if (count) count.textContent = draft.message.length;
+
+    $("#itemQty").textContent = draft.qty;
+    $('[data-item-qty="-1"]', itemForm).disabled = draft.qty <= 1;
+    $('[data-item-qty="1"]', itemForm).disabled = draft.qty >= CONFIG.maxQty;
+    $("#itemSubmitLabel").textContent = draft.editIndex !== null ? "Update Item" : "Add to Order";
+    $("#itemSubmitPrice").textContent = inr(unitPrice(draft) * draft.qty);
+  }
+
+  const checkedValues = (name) => $$(`input[name="${name}"]:checked`, itemForm).map((i) => i.value);
+
+  function onItemChange(event) {
+    if (!draft) return;
+    const t = event.target;
+    if (t.name === "weight") draft.weight = t.value;
+    else if (t.name === "egg") draft.eggless = t.value === "eggless";
+    else if (t.name === "frosting") {
+      draft.frostings = checkedValues("frosting");
+      if (!draft.frostings.length) {
+        draft.chips = [];
+        $$('input[name="chip"]', itemForm).forEach((i) => (i.checked = false));
+      }
+    } else if (t.name === "chip") draft.chips = checkedValues("chip");
+    else return;
+    syncItem();
+  }
+
+  /* Add-on close-up: a bigger photo, with Add / Remove right there. */
+  const zoomDialog = $("#zoomDialog");
+  let zoomInput = null;
+
+  function openZoom(kind, id) {
+    const x = (kind === "frosting" ? FROSTINGS : CHIPS).find((a) => a.id === id);
+    const p = draft && getProduct(draft.productId);
+    zoomInput = $(`input[name="${kind}"][value="${id}"]`, itemForm);
+    if (!x || !p || !zoomInput) return;
+
+    const img = $("#zoomImg");
+    img.onerror = () => {
+      img.onerror = null;
+      img.src = x.image;
+    };
+    // Each add-on has a sharper `-large.webp` copy next to its thumbnail.
+    img.src = x.image.replace(/\.webp$/, "-large.webp");
+    img.alt = x.name + " on a brownie";
+    $("#zoomKicker").textContent = kind === "frosting" ? "Frosting" : "Choco chips";
+    $("#zoomName").textContent = x.name;
+    $("#zoomType").textContent = x.type;
+    $("#zoomNote").hidden = p.category !== "blondies";
+
+    const price = kind === "frosting" ? frostingPrice(id, draft.weight) : chipUnit(draft.weight);
+    const btn = $("#zoomToggle");
+    btn.textContent = zoomInput.checked ? "Remove" : "Add · +" + inr(price);
+    btn.className = "btn zoom__cta " + (zoomInput.checked ? "btn--outline" : "btn--add");
+    openDialog(zoomDialog);
+  }
+
+  function toggleZoomed() {
+    if (!zoomInput) return;
+    zoomInput.checked = !zoomInput.checked;
+    zoomInput.dispatchEvent(new Event("change", { bubbles: true }));
+    closeDialog(zoomDialog);
+  }
+
+  function onItemSubmit(event) {
+    event.preventDefault();
+    if (!draft) return;
+    const item = cleanItem(draft);
+    if (!item) return;
+    const editing = draft.editIndex !== null;
+    if (editing) replaceLine(draft.editIndex, item);
+    else addLine(item);
+    saveState();
+    refreshCart();
+    closeDialog(itemSheet);
+    bump();
+    toast(editing ? "Item updated" : displayName(getProduct(item.productId)) + " added to your order");
+  }
+
+  /* ======================================================================
+     11. CART SHEET  —  review, quantity, edit, checkout
+     ====================================================================== */
+  const cartSheet = $("#cartSheet");
+
+  function lineHtml(item, i) {
+    const p = getProduct(item.productId);
+    const cat = getCategory(p.category);
+    const names = (ids, list) => ids.map((id) => list.find((x) => x.id === id).name).join(", ");
+    const extras = [];
+    if (item.frostings.length) extras.push(`<li><span>Frosting</span>${names(item.frostings, FROSTINGS)}</li>`);
+    if (item.chips.length) extras.push(`<li><span>Choco chips</span>${names(item.chips, CHIPS)}</li>`);
+    if (item.message) extras.push(`<li><span>Message</span>&ldquo;${escapeHtml(item.message)}&rdquo;</li>`);
+    return `
+      <li class="line">
+        <div class="line__media">${mediaHtml(p, "", "lazy")}</div>
+        <div class="line__body">
+          <div class="line__top">
+            <div>
+              <h3 class="line__name">${p.name}</h3>
+              <p class="line__meta">${cat.single} · ${item.weight} · ${eggLabel(item)}</p>
+            </div>
+            <strong class="line__price">${inr(lineTotal(item))}</strong>
+          </div>
+          ${extras.length ? `<ul class="line__extras">${extras.join("")}</ul>` : ""}
+          ${item.qty > 1 ? `<p class="line__each">${inr(unitPrice(item))} each</p>` : ""}
+          <div class="line__bottom">
+            <div class="qty qty--sm" role="group" aria-label="Quantity of ${p.name}">
+              <button type="button" class="qty__btn" data-line-qty="-1" data-index="${i}" aria-label="Decrease quantity"${item.qty <= 1 ? " disabled" : ""}>&minus;</button>
+              <span class="qty__value">${item.qty}</span>
+              <button type="button" class="qty__btn" data-line-qty="1" data-index="${i}" aria-label="Increase quantity"${item.qty >= CONFIG.maxQty ? " disabled" : ""}>+</button>
+            </div>
+            <div class="line__actions">
+              <button type="button" class="link-btn" data-line-edit="${i}">Edit</button>
+              <button type="button" class="link-btn link-btn--danger" data-line-remove="${i}">Remove</button>
+            </div>
+          </div>
+        </div>
+      </li>`;
+  }
+
+  function renderCart() {
+    const n = itemCount();
+    const empty = state.cart.length === 0;
+    $("#cartMeta").textContent = empty ? "No items yet" : n + (n === 1 ? " item" : " items");
+    $("#custForm").hidden = empty;
+    $("#cartFoot").hidden = empty;
+    $("#cartTotal").textContent = inr(orderTotal());
+
+    $("#cartBody").innerHTML = empty
+      ? `<div class="cart-empty">
+           <p class="cart-empty__title">Your order is empty</p>
+           <p>Pick a cake, brownie or blondie to get started.</p>
+           <button type="button" class="btn btn--primary" data-go-menu>Browse the Menu</button>
+         </div>`
+      : `<ul class="lines">${state.cart.map(lineHtml).join("")}</ul>
+         <div class="cart-more">
+           <button type="button" class="btn btn--ghost" data-go-menu>+ Add More Items</button>
+           <button type="button" class="link-btn link-btn--danger" data-cart-clear>Clear Order</button>
+         </div>
+         <p class="cart-note">${CONFIG.deliveryShort}</p>`;
     $("#custName").value = state.customer.name || "";
   }
 
-  function updateCartBar() {
-    const bar = $("#cartBar");
-    if (!bar) return;
-    const n = state.cart.length;
-    const flowOpen = $("#orderFlow").classList.contains("is-open");
-    bar.hidden = n === 0 || flowOpen;
-    $("#cartCount").textContent = n + (n === 1 ? " brownie" : " brownies");
-    $("#cartTotal").textContent = inr(orderTotal());
+  function openCart() {
+    if (!state.cart.length) {
+      goToCategory(activeCategory);
+      toast("Pick a treat to start your order");
+      return;
+    }
+    renderCart();
+    setFieldError("");
+    openDialog(cartSheet);
+    $("#cartScroll").scrollTop = 0;
+  }
+
+  function onCartClick(event) {
+    const qtyBtn = event.target.closest("[data-line-qty]");
+    if (qtyBtn) {
+      const i = Number(qtyBtn.dataset.index);
+      const delta = Number(qtyBtn.dataset.lineQty);
+      if (!state.cart[i]) return;
+      state.cart[i].qty = clampQty(state.cart[i].qty + delta);
+      saveState();
+      refreshCart();
+      const again = $(`[data-line-qty="${delta}"][data-index="${i}"]`, cartSheet);
+      const other = $(`[data-line-qty="${-delta}"][data-index="${i}"]`, cartSheet);
+      (again && !again.disabled ? again : other).focus();
+      return;
+    }
+    const edit = event.target.closest("[data-line-edit]");
+    if (edit) {
+      const i = Number(edit.dataset.lineEdit);
+      if (state.cart[i]) openItem(state.cart[i].productId, i);
+      return;
+    }
+    const remove = event.target.closest("[data-line-remove]");
+    if (remove) {
+      state.cart.splice(Number(remove.dataset.lineRemove), 1);
+      saveState();
+      refreshCart();
+      $(".sheet__close", cartSheet).focus();
+      toast("Item removed");
+      return;
+    }
+    if (event.target.closest("[data-cart-clear]")) {
+      if (!window.confirm("Clear all items from your order?")) return;
+      state.cart = [];
+      saveState();
+      refreshCart();
+      toast("Order cleared");
+    }
+  }
+
+  function setFieldError(message) {
+    $("#custNameErr").textContent = message;
+    $("#custName").classList.toggle("is-invalid", Boolean(message));
+    $("#custName").setAttribute("aria-invalid", String(Boolean(message)));
+  }
+
+  function placeOrder() {
+    if (!state.cart.length) return;
+    const name = $("#custName").value.trim().slice(0, 60);
+    state.customer.name = name;
+    saveState();
+    if (!name) {
+      setFieldError("Please enter your name so we know who's ordering.");
+      $("#custName").focus();
+      return;
+    }
+    window.open(waUrl(buildOrderMessage()), "_blank", "noopener");
   }
 
   /* ======================================================================
-     8. STEP NAVIGATION
+     12. ORDER INDICATORS  —  badges, dock, per-card counts
      ====================================================================== */
-  const STEP_IDS = ["step-frosting", "step-chips", "step-summary"];
-  let flowOpener = null;
-
-  function openFlow() {
-    const flow = $("#orderFlow");
-    flowOpener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    flow.classList.add("is-open");
-    flow.setAttribute("aria-hidden", "false");
-    document.body.style.overflow = "hidden";
-    updateCartBar();
-    $("#closeFlow").focus();
-  }
-  function closeFlow() {
-    const flow = $("#orderFlow");
-    flow.classList.remove("is-open");
-    flow.setAttribute("aria-hidden", "true");
-    document.body.style.overflow = "";
-    currentStep = 0;
-    draft = null;
-    updateCartBar();
-    if (flowOpener && flowOpener.isConnected) flowOpener.focus();
-    flowOpener = null;
-  }
-
-  function goToStep(step) {
-    currentStep = step;
-    STEP_IDS.forEach((id, i) => {
-      const el = $("#" + id);
-      if (el) el.classList.toggle("is-active", i === step - 1);
+  function refreshCart() {
+    const n = itemCount();
+    const total = orderTotal();
+    $$("[data-cart-count]").forEach((badge) => {
+      badge.hidden = n === 0;
+      badge.textContent = n;
     });
-    if (step === 1) renderFrostings();
-    if (step === 2) renderChips();
-    if (step === 3) renderSummary();
-    if (step < 3) updateDraftLabel();
-    const foot = $("#summaryFoot");
-    if (foot) foot.classList.toggle("is-visible", step === 3);
-    updateProgress();
-    const panel = $("#flowScroll");
-    if (panel) panel.scrollTop = 0;
-  }
-
-  function updateProgress() {
-    // stages: 1 Brownie (done once product chosen), 2 Frosting, 3 Chips, 4 Summary
-    const map = { 1: 2, 2: 3, 3: 4 };
-    const activeStage = map[currentStep] || 1;
-    $$(".progress__step").forEach((el) => {
-      const n = Number(el.dataset.stage);
-      el.classList.toggle("is-active", n === activeStage);
-      el.classList.toggle("is-done", n < activeStage);
-      if (n === activeStage) el.setAttribute("aria-current", "step");
-      else el.removeAttribute("aria-current");
+    const dock = $("#dock");
+    if (dock) dock.classList.toggle("has-items", n > 0);
+    const dockLabel = $("#dockOrderLabel");
+    if (dockLabel) dockLabel.textContent = n ? "View Order · " + inr(total) : "Order";
+    $$("[data-open-cart]").forEach((btn) => {
+      if (btn.classList.contains("header-cart") || btn.classList.contains("dock__item--order")) {
+        btn.setAttribute("aria-label", n ? "View your order, " + n + (n === 1 ? " item, " : " items, ") + inr(total) : "View your order");
+      }
     });
-    // Stage buttons only work while a brownie is being customised.
-    $$("[data-progress-step]").forEach((b) => {
-      b.disabled = !draft;
+    $$("[data-product]").forEach((card) => {
+      const count = state.cart
+        .filter((item) => item.productId === card.dataset.product)
+        .reduce((sum, item) => sum + item.qty, 0);
+      const tag = $("[data-incart]", card);
+      tag.hidden = count === 0;
+      tag.textContent = count + " in order";
     });
+    if (cartSheet.open) {
+      if (state.cart.length) renderCart();
+      else closeDialog(cartSheet);
+    }
   }
 
-  function startOrder(productId) {
-    const p = getProduct(productId);
-    if (!p) return;
-    draft = {
-      productId,
-      weight: state.cardWeights[productId] || "250g",
-      eggless: !!state.cardEggless[productId],
-      frostings: [],
-      chips: [],
-      editIndex: null,
-    };
-    openFlow();
-    goToStep(1);
-    toast(p.name + " selected — now customise!");
-  }
-
-  function editItem(index) {
-    const item = state.cart[index];
-    if (!item) return;
-    draft = {
-      productId: item.productId,
-      weight: item.weight,
-      eggless: item.eggless,
-      frostings: item.frostings.slice(),
-      chips: item.chips.slice(),
-      editIndex: index,
-    };
-    goToStep(1);
-  }
-
-  function removeItem(index) {
-    state.cart.splice(index, 1);
-    saveState();
-    renderSummary();
-    updateCartBar();
-    toast("Brownie removed");
-  }
-
-  // Saves the draft brownie into the order and shows the summary.
-  function finishDraft() {
-    if (!draft) return;
-    const item = {
-      productId: draft.productId,
-      weight: draft.weight,
-      eggless: draft.eggless,
-      frostings: draft.frostings,
-      chips: draft.chips,
-    };
-    if (draft.editIndex !== null && state.cart[draft.editIndex]) state.cart[draft.editIndex] = item;
-    else state.cart.push(item);
-    draft = null;
-    saveState();
-    goToStep(3);
-    toast("Added to your order");
-  }
-
-  // Leaves customising without saving; returns to the summary when editing.
-  function cancelDraft() {
-    const wasEditing = draft && draft.editIndex !== null;
-    draft = null;
-    if (wasEditing) goToStep(3);
-    else closeFlow();
+  function bump() {
+    $$("[data-cart-count]").forEach((badge) => {
+      badge.classList.remove("is-bump");
+      void badge.offsetWidth;
+      badge.classList.add("is-bump");
+    });
   }
 
   /* ======================================================================
-     9. VALIDATION + checkout
-     ====================================================================== */
-  function validateCustomer() {
-    const name = $("#custName").value.trim();
-    setFieldError("custName", name ? "" : "Please enter your name.");
-    state.customer = { name };
-    saveState();
-    return Boolean(name);
-  }
-  function setFieldError(fieldId, msg) {
-    const err = $("#" + fieldId + "Err");
-    const input = $("#" + fieldId);
-    if (err) err.textContent = msg;
-    if (input) input.classList.toggle("is-invalid", !!msg);
-  }
-
-  /* ======================================================================
-     10. TOAST
+     13. TOAST
      ====================================================================== */
   let toastTimer;
-  function toast(msg) {
+  function toast(message) {
     const t = $("#toast");
     if (!t) return;
-    t.textContent = msg;
+    // Re-show the popover so it sits above any dialog opened since the last toast.
+    if (typeof t.showPopover === "function") {
+      if (t.matches(":popover-open")) t.hidePopover();
+      t.showPopover();
+    }
+    t.textContent = message;
+    t.classList.remove("is-show");
+    void t.offsetWidth;
     t.classList.add("is-show");
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => t.classList.remove("is-show"), 2400);
+    toastTimer = setTimeout(() => t.classList.remove("is-show"), 2600);
   }
 
   /* ======================================================================
-     11. RESET
+     14. HEADER & NAV
      ====================================================================== */
-  function resetOrder() {
-    state = defaultState();
-    draft = null;
-    saveState();
-    renderProducts();
-    closeFlow();
-    toast("Order cleared");
+  function closeNav() {
+    const nav = $("#navLinks");
+    const burger = $("#burger");
+    if (!nav || !nav.classList.contains("is-open")) return;
+    nav.classList.remove("is-open");
+    burger.classList.remove("is-open");
+    burger.setAttribute("aria-expanded", "false");
+    burger.setAttribute("aria-label", "Open menu");
+  }
+
+  function watchHeader() {
+    const header = $("#header");
+    if (!header) return;
+    const setHeight = () =>
+      document.documentElement.style.setProperty("--header-h", header.offsetHeight + "px");
+    setHeight();
+    if ("ResizeObserver" in window) new ResizeObserver(setHeight).observe(header);
+    else window.addEventListener("resize", setHeight);
+
+    const catBar = $(".cat-bar");
+    if (catBar) {
+      const setCatHeight = () =>
+        document.documentElement.style.setProperty("--cat-h", catBar.offsetHeight + "px");
+      setCatHeight();
+      if ("ResizeObserver" in window) new ResizeObserver(setCatHeight).observe(catBar);
+      else window.addEventListener("resize", setCatHeight);
+    }
+
+    const onScroll = () => header.classList.toggle("is-scrolled", window.scrollY > 10);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    onScroll();
   }
 
   /* ======================================================================
-     12. EVENT BINDING
+     15. EVENTS
      ====================================================================== */
   function bindEvents() {
-    // ---- Product grid: weight select, price update, customise ----
-    const grid = $("#productGrid");
-    grid.addEventListener("click", (e) => {
-      const card = e.target.closest("[data-product]");
-      if (!card) return;
-      const pid = card.dataset.product;
+    // Document-level actions (buttons can be re-rendered at any time).
+    document.addEventListener("click", (event) => {
+      const t = event.target;
 
-      const weightBtn = e.target.closest("[data-weight]");
-      if (weightBtn) {
-        state.cardWeights[pid] = weightBtn.dataset.weight;
-        saveState();
-        updateCard(card);
+      const go = t.closest("[data-go-menu]");
+      if (go) {
+        event.preventDefault();
+        goToCategory(activeCategory);
         return;
       }
-
-      const eggBtn = e.target.closest("[data-egg]");
-      if (eggBtn) {
-        state.cardEggless[pid] = eggBtn.dataset.egg === "eggless";
-        saveState();
-        updateCard(card);
+      const catLink = t.closest("[data-category]");
+      if (catLink) {
+        event.preventDefault();
+        goToCategory(catLink.dataset.category);
         return;
       }
-
-      const customise = e.target.closest("[data-customise]");
-      if (customise) startOrder(pid);
+      if (t.closest("[data-open-cart]")) {
+        openCart();
+        return;
+      }
+      const close = t.closest("[data-close-sheet]");
+      if (close) {
+        closeDialog(close.closest("dialog"));
+        return;
+      }
+      if (t.closest("[data-reset]")) {
+        if (!window.confirm("Clear your saved order and name from this device?")) return;
+        state = defaultState();
+        saveState();
+        refreshCart();
+        $("#custName").value = "";
+        toast("Saved order cleared");
+      }
     });
 
-    // ---- Frosting selection ----
-    $("#frostingGrid").addEventListener("click", (e) => {
-      const btn = e.target.closest("[data-frosting]");
+    // Product cards: the Add button or a tap anywhere on the card opens the item sheet.
+    $("#catPanels").addEventListener("click", (event) => {
+      const card = event.target.closest("[data-product]");
+      if (card) openItem(card.dataset.product);
+    });
+
+    // Category tabs (click + arrow keys).
+    const tabs = $("#catTabs");
+    tabs.addEventListener("click", (event) => {
+      const tab = event.target.closest("[data-tab]");
+      if (!tab) return;
+      showCategory(tab.dataset.tab);
+      const start = $("#menuStart");
+      const headerH = $("#header").offsetHeight;
+      if (start && start.getBoundingClientRect().top < headerH - 2) scrollToMenu();
+    });
+    tabs.addEventListener("keydown", (event) => {
+      const list = $$(".cat-tab", tabs);
+      const current = list.indexOf(document.activeElement);
+      if (current < 0) return;
+      let next = null;
+      if (event.key === "ArrowRight") next = (current + 1) % list.length;
+      else if (event.key === "ArrowLeft") next = (current - 1 + list.length) % list.length;
+      else if (event.key === "Home") next = 0;
+      else if (event.key === "End") next = list.length - 1;
+      if (next === null) return;
+      event.preventDefault();
+      showCategory(list[next].dataset.tab);
+      list[next].focus();
+    });
+
+    // Item sheet.
+    itemForm.addEventListener("change", onItemChange);
+    itemForm.addEventListener("input", (event) => {
+      if (draft && event.target.name === "message") {
+        draft.message = event.target.value;
+        syncItem();
+      }
+    });
+    itemForm.addEventListener("click", (event) => {
+      const zoom = event.target.closest("[data-zoom]");
+      if (zoom) {
+        event.preventDefault();
+        openZoom(zoom.dataset.zoom, zoom.dataset.zoomId);
+        return;
+      }
+      const btn = event.target.closest("[data-item-qty]");
       if (!btn || !draft) return;
-      const id = btn.dataset.frosting;
-      const i = draft.frostings.indexOf(id);
-      if (i >= 0) draft.frostings.splice(i, 1);
-      else draft.frostings.push(id);
-      const on = draft.frostings.includes(id);
-      btn.classList.toggle("is-selected", on);
-      btn.setAttribute("aria-pressed", String(on));
-      updateFrostingMeta();
+      draft.qty = clampQty(draft.qty + Number(btn.dataset.itemQty));
+      syncItem();
+    });
+    itemForm.addEventListener("submit", onItemSubmit);
+    $("#zoomToggle").addEventListener("click", toggleZoomed);
+
+    // Cart sheet.
+    cartSheet.addEventListener("click", onCartClick);
+    $("#placeOrder").addEventListener("click", placeOrder);
+    $("#custForm").addEventListener("submit", (event) => {
+      event.preventDefault();
+      placeOrder();
+    });
+    $("#custName").addEventListener("input", (event) => {
+      state.customer.name = event.target.value.slice(0, 60);
+      saveState();
+      setFieldError("");
     });
 
-    // ---- Chips selection ----
-    $("#chipsGrid").addEventListener("click", (e) => {
-      const btn = e.target.closest("[data-chip]");
-      if (!btn || !draft) return;
-      const id = btn.dataset.chip;
-      const i = draft.chips.indexOf(id);
-      if (i >= 0) draft.chips.splice(i, 1);
-      else draft.chips.push(id);
-      const on = draft.chips.includes(id);
-      btn.classList.toggle("is-selected", on);
-      btn.setAttribute("aria-pressed", String(on));
-      updateChipsMeta();
-    });
-
-    // ---- Flow navigation buttons ----
-    $("#frostingBack").addEventListener("click", cancelDraft);
-    $("#frostingSkip").addEventListener("click", () => {
-      if (!draft) return;
-      draft.frostings = [];
-      goToStep(2);
-    });
-    $("#frostingNext").addEventListener("click", () => goToStep(2));
-
-    $("#chipsBack").addEventListener("click", () => goToStep(1));
-    $("#chipsSkip").addEventListener("click", () => {
-      if (!draft) return;
-      draft.chips = [];
-      finishDraft();
-    });
-    $("#chipsNext").addEventListener("click", finishDraft);
-
-    // Summary: add more brownies, edit or remove existing ones
-    $("#summaryAdd").addEventListener("click", () => {
-      closeFlow();
-      goToMenu("brownies");
-    });
-    $("#summaryBody").addEventListener("click", (e) => {
-      const edit = e.target.closest("[data-edit]");
-      if (edit) return editItem(Number(edit.dataset.edit));
-      const remove = e.target.closest("[data-remove]");
-      if (remove) removeItem(Number(remove.dataset.remove));
-    });
-    $("#cartOpen").addEventListener("click", () => {
-      openFlow();
-      goToStep(3);
-    });
-    $("#closeFlow").addEventListener("click", closeFlow);
-    $("#flowOverlay").addEventListener("click", closeFlow);
-
-    // Progress buttons navigate directly between order stages.
-    $$("[data-progress-step]").forEach((el) => {
-      el.addEventListener("click", () => {
-        const stage = Number(el.dataset.progressStep);
-        if (!draft) return;
-        if (stage === 2) goToStep(1);
-        else if (stage === 3) goToStep(2);
-        else if (stage === 4) finishDraft();
+    // Every dialog: close on backdrop tap, tidy up on close.
+    $$("dialog").forEach((dialog) => {
+      dialog.addEventListener("close", onDialogClose);
+      dialog.addEventListener("click", (event) => {
+        if (event.target === dialog) closeDialog(dialog);
       });
     });
 
-    // ---- Customer inputs persist ----
-    ["custName"].forEach((idField) => {
-      const el = $("#" + idField);
-      el.addEventListener("input", () => {
-        const key = idField.replace("cust", "").toLowerCase();
-        state.customer[key] = el.value;
-        saveState();
-        setFieldError(idField, "");
-      });
-    });
-
-    // ---- Place order via WhatsApp ----
-    $("#placeOrder").addEventListener("click", () => {
-      if (!state.cart.length) {
-        toast("Please add a brownie first");
-        return;
-      }
-      if (!validateCustomer()) {
-        toast("Please complete the required details");
-        const firstErr = $(".is-invalid");
-        if (firstErr) firstErr.focus();
-        return;
-      }
-      window.open(waUrl(buildOrderMessage()), "_blank", "noopener");
-    });
-
-    // ---- Reset ----
-    $$("[data-reset]").forEach((b) =>
-      b.addEventListener("click", resetOrder)
-    );
-
-    // ---- Floating & nav enquiry ----
-    $$("[data-enquiry]").forEach((a) => {
-      a.href = waUrl(ENQUIRY_MESSAGE);
-    });
-    $$("[data-custom-enquiry]").forEach((a) => {
-      a.href = waUrl(CUSTOM_ENQUIRY_MESSAGE);
-    });
-
-    // ---- Start-order CTA buttons scroll to catalogue ----
-    $$('[data-scroll="catalogue"]').forEach((b) =>
-      b.addEventListener("click", () => goToMenu("brownies"))
-    );
-
-    // ---- Menu tabs ----
-    $("#menuTabs").addEventListener("click", (e) => {
-      const tab = e.target.closest("[data-tab]");
-      if (tab) showTab(tab.dataset.tab);
-    });
-    $("#panel-soon").addEventListener("click", (e) => {
-      const go = e.target.closest("[data-tab-go]");
-      if (go) goToMenu(go.dataset.tabGo);
-    });
-    
-      // ---- Customer Stories dialog handlers ----
-      const storiesOpen = $("#storiesOpen");
-      const storiesClose = $("#storiesClose");
-      const storiesDialog = $("#storiesDialog");
-      storiesOpen.addEventListener("click", () => storiesDialog.showModal());
-      storiesClose.addEventListener("click", () => storiesDialog.close());
-      storiesDialog.addEventListener("click", (e) => {
-        if (e.target === storiesDialog) storiesDialog.close();
-      });
-      storiesDialog.addEventListener("close", () => storiesOpen.focus());
-
-    // ---- Mobile nav ----
+    // Mobile nav.
     const burger = $("#burger");
     const nav = $("#navLinks");
-    if (burger && nav) {
-      burger.addEventListener("click", () => {
-        const open = nav.classList.toggle("is-open");
-        burger.classList.toggle("is-open", open);
-        burger.setAttribute("aria-expanded", String(open));
-      });
-      $$("a", nav).forEach((a) =>
-        a.addEventListener("click", () => {
-          nav.classList.remove("is-open");
-          burger.classList.remove("is-open");
-          burger.setAttribute("aria-expanded", "false");
-        })
-      );
-    }
-
-    // ---- Nav shadow on scroll ----
-    const header = $("#header");
-    if (header) {
-      const onScroll = () =>
-        header.classList.toggle("is-scrolled", window.scrollY > 10);
-      window.addEventListener("scroll", onScroll, { passive: true });
-      onScroll();
-    }
-
-    // ---- Escape closes flow ----
-    document.addEventListener("keydown", (e) => {
-      const flow = $("#orderFlow");
-      if (e.key === "Escape") {
-        const storiesDialog = $("#storiesDialog");
-        if (storiesDialog.open) storiesDialog.close();
-        else closeFlow();
-        return;
-      }
-      const storiesDialog = $("#storiesDialog");
-      if (e.key === "Tab" && storiesDialog.open) {
-        const focusable = $$('button:not([disabled]), a[href], input:not([disabled]), [tabindex]:not([tabindex="-1"])', storiesDialog)
-          .filter((el) => el.getClientRects().length > 0);
-        if (!focusable.length) return;
-        const first = focusable[0];
-        const last = focusable[focusable.length - 1];
-        if (e.shiftKey && document.activeElement === first) {
-          e.preventDefault();
-          last.focus();
-        } else if (!e.shiftKey && document.activeElement === last) {
-          e.preventDefault();
-          first.focus();
-        }
-        return;
-      }
-      if (e.key !== "Tab" || !flow.classList.contains("is-open")) return;
-
-      const panel = $(".order-flow__panel", flow);
-      const focusable = $$('a[href], button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])', panel)
-        .filter((el) => el.getClientRects().length > 0);
-      if (!focusable.length) return;
-
-      const first = focusable[0];
-      const last = focusable[focusable.length - 1];
-      if (e.shiftKey && (document.activeElement === first || !panel.contains(document.activeElement))) {
-        e.preventDefault();
-        last.focus();
-      } else if (!e.shiftKey && (document.activeElement === last || !panel.contains(document.activeElement))) {
-        e.preventDefault();
-        first.focus();
+    burger.addEventListener("click", () => {
+      const open = nav.classList.toggle("is-open");
+      burger.classList.toggle("is-open", open);
+      burger.setAttribute("aria-expanded", String(open));
+      burger.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+    });
+    $$("a", nav).forEach((a) => a.addEventListener("click", closeNav));
+    document.addEventListener("keydown", (event) => {
+      if (event.key !== "Escape") return;
+      closeNav();
+      // Some embedded browsers never fire the native dialog cancel, so close the top sheet here.
+      const top = dialogStack[dialogStack.length - 1];
+      if (top && top.open) {
+        event.preventDefault();
+        closeDialog(top);
       }
     });
+    document.addEventListener("click", (event) => {
+      if (!event.target.closest("#navLinks, #burger")) closeNav();
+    });
+
+    // Broken photo → branded placeholder.
+    document.addEventListener(
+      "error",
+      (event) => {
+        const img = event.target;
+        if (!(img instanceof HTMLImageElement) || !img.dataset.fb || img.dataset.fbDone) return;
+        img.dataset.fbDone = "1";
+        img.src = placeholder(img.dataset.fb, img.dataset.tone || "#4a2c1a");
+      },
+      true
+    );
   }
 
   /* ======================================================================
-     13. STATIC CONTENT INJECTION
+     16. INIT
      ====================================================================== */
   function injectStatic() {
-    $$("[data-delivery-msg]").forEach((el) => {
-      el.textContent = CONFIG.deliveryMessage;
-    });
-    const eggNote = $("#eggNote");
-    if (eggNote) {
-      const s = CONFIG.egglessSurcharge;
-      eggNote.textContent =
-        "Prices shown are for egg-based brownies. Choose Eggless to add " +
-        inr(s["250g"]) + " / " + inr(s["500g"]) + " / " + inr(s["1kg"]) +
-        " for 250g / 500g / 1kg.";
-    }
+    $$("[data-delivery-msg]").forEach((el) => (el.textContent = CONFIG.deliveryMessage));
+    $$("[data-enquiry]").forEach((a) => (a.href = waUrl(ENQUIRY_MESSAGE)));
+    $$("[data-custom-enquiry]").forEach((a) => (a.href = waUrl(CUSTOM_ENQUIRY_MESSAGE)));
     const year = $("#year");
     if (year) year.textContent = new Date().getFullYear();
   }
 
-  /* ======================================================================
-     14. INIT
-     ====================================================================== */
   function init() {
     injectStatic();
+    renderPicks();
     renderTabs();
-    renderSoonGrid();
-    renderProducts();
-    updateCartBar();
+    renderPanels();
+    renderSoon();
+    watchHeader();
     bindEvents();
+
+    // Shareable links such as …/#cakes open that tab.
+    const linked = getCategory(decodeURIComponent(location.hash.slice(1)));
+    const deepLinked = linked && linked.status === "available";
+    showCategory(deepLinked ? linked.id : activeCategory);
+    refreshCart();
+    if (deepLinked) requestAnimationFrame(() => scrollToMenu());
   }
 
   if (document.readyState === "loading") {

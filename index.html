@@ -2,395 +2,383 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 
     <!-- SEO -->
-    <title>Yazh Home Bakes · Premium Homemade Brownies &amp; Desserts · Medavakkam, Chennai</title>
+    <title>Yazh Haven Bakes · Homemade Cakes, Brownies &amp; Blondies · Medavakkam, Chennai</title>
     <meta
       name="description"
-      content="Yazh Home Bakes in Medavakkam, Chennai: fresh egg and eggless brownies, custom celebration creations and WhatsApp ordering. Ask us about birthday brownies, brownie towers and more."
+      content="Yazh Haven Bakes in Medavakkam, Chennai: celebration cakes, fudgy brownies and buttery blondies, egg or eggless, freshly baked to order and confirmed on WhatsApp."
     />
     <meta name="theme-color" content="#382319" />
     <link rel="canonical" href="https://venkhatbalaji95.github.io/yazh_home_bakes/" />
 
     <!-- Open Graph -->
     <meta property="og:type" content="website" />
-    <meta property="og:title" content="Yazh Home Bakes · Premium Homemade Brownies &amp; Desserts" />
+    <meta property="og:title" content="Yazh Haven Bakes · Homemade Cakes, Brownies &amp; Blondies" />
     <meta
       property="og:description"
-      content="Choose egg or eggless brownies, add your favourite toppings, or message us about a birthday creation, brownie tower or custom order."
+      content="Order celebration cakes, brownies and blondies, egg or eggless, freshly baked in Medavakkam, Chennai. Custom birthday cakes and brownie boxes on request."
     />
     <meta property="og:image" content="https://venkhatbalaji95.github.io/yazh_home_bakes/assets/logo/og-image.jpg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="Choco Overload brownies from Yazh Home Bakes" />
+    <meta property="og:image:alt" content="Choco Overload brownies from Yazh Haven Bakes" />
     <meta property="og:url" content="https://venkhatbalaji95.github.io/yazh_home_bakes/" />
     <meta name="twitter:card" content="summary_large_image" />
 
-    <!-- Favicon placeholder (replace assets/logo/favicon.png) -->
-    <link
-      rel="icon"
-      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23382319'/%3E%3Ctext x='16' y='22' font-family='Georgia' font-size='16' fill='%23A07852' text-anchor='middle'%3EY%3C/text%3E%3C/svg%3E"
-    />
+    <link rel="icon" type="image/png" sizes="64x64" href="assets/logo/favicon.png" />
+    <link rel="apple-touch-icon" href="assets/logo/apple-touch-icon.png" />
 
     <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Poppins:wght@300;400;500;600&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Poppins:wght@400;500;600;700&display=swap"
       rel="stylesheet"
     />
 
-    <link rel="stylesheet" href="css/style.css?v=21" />
+    <link rel="stylesheet" href="css/style.css?v=40" />
   </head>
   <body>
+    <a class="skip-link" href="#menu">Skip to menu</a>
+
     <div class="announce">
-      <p>Freshly Baked, Just for You.</p>
+      <p><strong>New:</strong> Celebration cakes are here · Freshly baked to order</p>
     </div>
 
-    <!-- ================= HEADER / NAV ================= -->
+    <!-- ================= HEADER ================= -->
     <header class="header" id="header">
       <div class="container header__inner">
-        <a href="#home" class="brand" aria-label="Yazh Home Bakes home">
-          <span class="brand__mark">Y</span>
+        <a href="#home" class="brand" aria-label="Yazh Haven Bakes home">
+          <img class="brand__logo" src="assets/logo/logo.webp" width="256" height="256" alt="" />
           <span class="brand__text">
-            <span class="brand__name">Yazh Home Bakes</span>
+            <span class="brand__name">Yazh Haven Bakes</span>
             <span class="brand__tag">Happiness in Every Bite</span>
           </span>
         </a>
 
         <nav class="nav" id="navLinks" aria-label="Primary navigation">
           <a href="#menu">Menu</a>
-          <a href="#coming-soon">Coming Soon</a>
-          <a href="#about">Our Story</a>
+          <a href="#celebrations">Celebrations</a>
           <a href="#how">How to Order</a>
           <a href="#delivery">Delivery</a>
           <a href="#contact">Contact</a>
         </nav>
 
         <div class="header__actions">
-          <a class="btn btn--whats btn--sm" data-enquiry href="#" target="_blank" rel="noopener">
-            Enquire
-          </a>
-          <button
-            class="burger"
-            id="burger"
-            aria-label="Toggle menu"
-            aria-expanded="false"
-            aria-controls="navLinks"
-          >
+          <button type="button" class="header-cart" data-open-cart aria-label="View your order">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8h12l-1 12H7L6 8Z" /><path d="M9 8a3 3 0 0 1 6 0" /></svg>
+            <span class="header-cart__label">Your Order</span>
+            <b class="count-badge" data-cart-count hidden>0</b>
+          </button>
+          <a class="btn btn--whats btn--sm header__enquire" data-enquiry href="#" target="_blank" rel="noopener">Enquire</a>
+          <button class="burger" id="burger" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="navLinks">
             <span></span><span></span><span></span>
           </button>
         </div>
       </div>
     </header>
 
-    <!-- ================= HERO ================= -->
-    <section class="hero" id="home">
-      <div class="container hero__inner">
-        <div class="hero__content">
-          <p class="hero__kicker">
-            <span class="hero__kicker-dot" aria-hidden="true"></span>
-            Homemade desserts · Medavakkam, Chennai
-          </p>
-          <h1 class="hero__title">
-            Happiness,<br /><em>baked fresh</em><br />in every bite.
-          </h1>
-          <p class="hero__lede">
-            Rich, fudgy brownies made in small batches with premium chocolate —
-            egg-based or eggless, customised your way and ordered in minutes
-            on WhatsApp.
-          </p>
-          <div class="hero__cta">
-            <button class="btn btn--primary btn--lg" data-scroll="catalogue">
-              Order Brownies
-            </button>
-            <a href="#coming-soon" class="btn btn--outline btn--lg">What's Coming Next</a>
+    <main id="main">
+      <!-- ================= HERO ================= -->
+      <section class="hero" id="home">
+        <div class="container hero__inner">
+          <div class="hero__content">
+            <p class="hero__kicker">
+              <span class="hero__kicker-dot" aria-hidden="true"></span>
+              Homemade in Medavakkam, Chennai
+            </p>
+            <h1 class="hero__title">Happiness, <em>baked fresh</em> in every bite.</h1>
+            <p class="hero__lede">
+              Celebration cakes, fudgy brownies and buttery blondies, egg or eggless.
+            </p>
+            <div class="picks" id="heroPicks" role="group" aria-label="Shop by category"><!-- JS injected --></div>
+            <div class="hero__cta">
+              <button class="btn btn--primary btn--lg" type="button" data-go-menu>Order Now</button>
+              <a class="btn btn--outline btn--lg" data-custom-enquiry href="#" target="_blank" rel="noopener">Custom Order</a>
+            </div>
           </div>
-          <ul class="hero__stats">
-            <li><strong>8</strong><span>Signature brownies</span></li>
-            <li><strong>Egg &amp; Eggless</strong><span>Every flavour, both ways</span></li>
-            <li><strong>Free</strong><span>Delivery within 7 km</span></li>
+          <div class="hero__media">
+            <div class="hero__img hero__img--main">
+              <img src="assets/images/cakes/caramel-choco-chip-marble.webp" width="720" height="900" loading="lazy" alt="Caramel Choco-Chip Marble cake with a chocolate drip" />
+            </div>
+            <div class="hero__img hero__img--float">
+              <img src="assets/images/brownies/choco-overload.webp" width="800" height="536" loading="lazy" alt="Choco Overload brownies" />
+            </div>
+            <div class="hero__badge" aria-hidden="true">
+              <span>Happiness</span><strong>in Every</strong><span>Bite</span>
+            </div>
+            <div class="hero__chip">
+              <strong>Made to order</strong>
+              <span>Never sitting on a shelf</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= TRUST STRIP ================= -->
+      <section class="trust" aria-label="Why customers love us">
+        <div class="trust__track">
+          <ul class="container trust__list">
+            <li><span class="trust__icon" aria-hidden="true">✦</span>Freshly baked to order</li>
+            <li><span class="trust__icon" aria-hidden="true">✦</span>Egg &amp; eggless options</li>
+            <li><span class="trust__icon" aria-hidden="true">✦</span>Premium chocolate</li>
+            <li><span class="trust__icon" aria-hidden="true">✦</span>Custom celebration orders</li>
+            <li><span class="trust__icon" aria-hidden="true">✦</span>Easy WhatsApp ordering</li>
+          </ul>
+          <ul class="trust__list trust__list--dup" aria-hidden="true">
+            <li><span class="trust__icon">✦</span>Freshly baked to order</li>
+            <li><span class="trust__icon">✦</span>Egg &amp; eggless options</li>
+            <li><span class="trust__icon">✦</span>Premium chocolate</li>
+            <li><span class="trust__icon">✦</span>Custom celebration orders</li>
+            <li><span class="trust__icon">✦</span>Easy WhatsApp ordering</li>
           </ul>
         </div>
-        <div class="hero__media">
-          <div class="hero__img hero__img--main">
-            <img id="heroImg" alt="Choco Overload brownies from Yazh Home Bakes" />
-          </div>
-          <div class="hero__img hero__img--float">
-            <img id="heroImg2" alt="Midnight Snow brownie with dark and white chocolate" />
-          </div>
-          <div class="hero__badge">
-            <span>Happiness</span><strong>in Every</strong><span>Bite</span>
-          </div>
-          <div class="hero__chip">
-            <strong>Made to order</strong>
-            <span>Never sitting on a shelf</span>
+      </section>
+
+      <!-- ================= MENU ================= -->
+      <section class="section section--cream menu" id="menu" aria-labelledby="menuTitle">
+        <div class="container">
+          <header class="section__head">
+            <p class="eyebrow">Our Menu</p>
+            <h2 class="section__title" id="menuTitle">Pick your treat</h2>
+          </header>
+        </div>
+
+        <div class="menu__start" id="menuStart" aria-hidden="true"></div>
+        <div class="cat-bar">
+          <div class="container">
+            <div class="cat-tabs" id="catTabs" role="tablist" aria-label="Menu categories"><!-- JS injected --></div>
           </div>
         </div>
-      </div>
-    </section>
 
-    <!-- ================= TRUST STRIP ================= -->
-    <section class="trust" aria-label="Why customers love us">
-      <ul class="container trust__list">
-        <li><span class="trust__icon" aria-hidden="true">✦</span>Freshly baked to order</li>
-        <li><span class="trust__icon" aria-hidden="true">✦</span>Premium chocolate</li>
-        <li><span class="trust__icon" aria-hidden="true">✦</span>Egg &amp; eggless options</li>
-        <li><span class="trust__icon" aria-hidden="true">✦</span>Custom brownie orders</li>
-        <li><span class="trust__icon" aria-hidden="true">✦</span>Easy WhatsApp ordering</li>
-      </ul>
-    </section>
+        <div class="container">
+          <div id="catPanels"><!-- JS injected --></div>
 
-    <!-- ================= MENU ================= -->
-    <section class="section section--cream menu" id="menu">
-      <div class="container">
-        <header class="section__head">
-          <p class="eyebrow">Our Menu</p>
-          <h2 class="section__title">Something sweet for every mood</h2>
-          <p class="section__sub">
-            Our brownies are ready to order today. Blondies, cookies and ice
-            creams are on their way.
-          </p>
-        </header>
-
-        <div class="tabs" id="menuTabs" role="tablist" aria-label="Menu categories"><!-- JS injected --></div>
-
-        <div class="menu-panel" id="panel-brownies" role="tabpanel" aria-labelledby="tab-brownies">
-          <div id="brownies" class="menu-panel__intro">
-            <p>
-              Choose a brownie, size and egg preference, then add frosting and
-              choco chips or share an idea for a custom order.
-            </p>
-            <p class="egg-note" id="eggNote"></p>
-          </div>
-          <aside class="custom-box-note" aria-labelledby="customBoxTitle">
-            <div class="custom-box-note__copy">
-              <p class="custom-box-note__eyebrow">Made for your special moments</p>
-              <h3 id="customBoxTitle">A brownie made for your moment</h3>
+          <aside class="custom-note" aria-labelledby="customNoteTitle">
+            <div class="custom-note__copy">
+              <p class="custom-note__eyebrow">Made for your moment</p>
+              <h3 id="customNoteTitle">Have something special in mind?</h3>
               <p>
-                Planning a birthday, dreaming of a brownie tower, or picturing
-                something else? Tell us what you have in mind. We&rsquo;ll help shape
-                the details and confirm the price with you on WhatsApp.
+                Theme cakes, brownie towers, bigger sizes like 2kg or 4kg, or a box of
+                mixed brownie pieces with different frostings. Tell us your idea and
+                we&rsquo;ll confirm the details and price on WhatsApp.
               </p>
             </div>
-            <a class="btn btn--outline custom-box-note__action" data-custom-enquiry href="#" target="_blank" rel="noopener">
-              Share your idea
-            </a>
+            <a class="btn btn--outline custom-note__action" data-custom-enquiry href="#" target="_blank" rel="noopener">Share Your Idea</a>
           </aside>
-          <div id="productGrid"><!-- JS injected --></div>
         </div>
+      </section>
 
-        <div class="menu-panel" id="panel-soon" role="tabpanel" hidden><!-- JS injected --></div>
-      </div>
-    </section>
+      <!-- ================= CELEBRATIONS ================= -->
+      <section class="section celebrations" id="celebrations" aria-labelledby="celebrationsTitle">
+        <div class="container">
+          <header class="section__head">
+            <p class="eyebrow">Celebrations</p>
+            <h2 class="section__title" id="celebrationsTitle">Made for your special moments</h2>
+            <p class="section__sub">A few of the cakes, brownies and blondies we&rsquo;ve baked for birthdays and celebrations.</p>
+          </header>
 
-    <!-- ================= COMING SOON ================= -->
-    <section class="section soon" id="coming-soon">
-      <div class="container">
-        <header class="section__head">
-          <p class="eyebrow">Coming Soon</p>
-          <h2 class="section__title">The Yazh family is growing</h2>
-          <p class="section__sub">
-            New homemade treats are in the works. Tap &ldquo;Notify me&rdquo; and
-            we'll message you on WhatsApp when they launch.
-          </p>
-        </header>
-        <div class="soon-grid" id="soonGrid"><!-- JS injected --></div>
-      </div>
-    </section>
-
-    <!-- ================= ABOUT ================= -->
-    <section class="section about" id="about">
-      <div class="container about__inner">
-        <div class="about__media">
-          <img id="aboutImg" alt="Fudge Classic brownies freshly baked at Yazh Home Bakes" />
-          <div class="about__quote">
-            <strong>&ldquo;Made the way we'd make it for family.&rdquo;</strong>
-            <span>&mdash; The Yazh Kitchen</span>
-          </div>
-        </div>
-        <div class="about__content">
-          <p class="eyebrow">Our Story</p>
-          <h2 class="section__title">Welcome to Yazh Home Bakes</h2>
-          <p>
-            Welcome to Yazh Home Bakes, where every brownie is made with love
-            and a passion for chocolate. From rich, fudgy classics to indulgent
-            triple chocolate creations, every bite is crafted to make your
-            moments sweeter.
-          </p>
-          <p>
-            Brownies are where it all began. Next, we're bringing the same
-            love to blondies, cookies and ice creams.
-          </p>
-          <div class="about__tags">
-            <span>Premium</span><span>Homemade</span><span>Small-batch</span><span>Chocolate-focused</span><span>Egg &amp; Eggless</span>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ================= WHY US ================= -->
-    <section class="section section--cream why">
-      <div class="container">
-        <header class="section__head">
-          <p class="eyebrow">Why Yazh</p>
-          <h2 class="section__title">Little details, big happiness</h2>
-        </header>
-        <div class="why-grid">
-          <article class="why-card">
-            <span class="why-card__icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24"><path d="M12 3c-1.5 2.5-4 4-4 7a4 4 0 0 0 8 0c0-3-2.5-4.5-4-7Z"/><path d="M5 21h14"/></svg>
-            </span>
-            <h3>Baked fresh to order</h3>
-            <p>Every order is baked for you — nothing sits on a shelf.</p>
-          </article>
-          <article class="why-card">
-            <span class="why-card__icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24"><rect x="4" y="6" width="16" height="12" rx="2"/><path d="M4 10h16M9 6v12M15 6v12"/></svg>
-            </span>
-            <h3>Premium chocolate</h3>
-            <p>Dark, milk and white chocolate in rich, fudgy combinations.</p>
-          </article>
-          <article class="why-card">
-            <span class="why-card__icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24"><path d="M12 3c3.5 0 6 5 6 9a6 6 0 0 1-12 0c0-4 2.5-9 6-9Z"/></svg>
-            </span>
-            <h3>Egg &amp; eggless</h3>
-            <p>Every brownie flavour is available with or without egg.</p>
-          </article>
-          <article class="why-card">
-            <span class="why-card__icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24"><path d="M4 20c4-1 6-3 7-7l6-6 3 3-6 6c-4 1-6 3-7 7Z"/><path d="m14 7 3 3"/></svg>
-            </span>
-            <h3>Made your way</h3>
-            <p>Personalise with frostings and choco chips, or share an idea for a special occasion.</p>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <!-- ================= CELEBRATE ================= -->
-    <section class="celebrate">
-      <div class="container celebrate__inner">
-        <div>
-          <p class="eyebrow eyebrow--light">For your special moments</p>
-          <h2 class="celebrate__title">Planning a celebration?</h2>
-          <p class="celebrate__text">
-            Birthdays, anniversaries, family get-togethers or a sweet gift —
-            message us for larger quantities or special requests.
-          </p>
-        </div>
-        <a class="btn btn--light btn--lg" data-enquiry href="#" target="_blank" rel="noopener">
-          Talk to us on WhatsApp
-        </a>
-      </div>
-    </section>
-
-    <!-- ================= HOW TO ORDER ================= -->
-    <section class="section section--choc" id="how">
-      <div class="container">
-        <header class="section__head">
-          <p class="eyebrow eyebrow--light">Simple Steps</p>
-          <h2 class="section__title section__title--light">How to Order</h2>
-          <p class="section__sub section__sub--light">
-            No sign-up, no online payment. Build your order here and send it to
-            us on WhatsApp — we confirm everything personally.
-          </p>
-        </header>
-        <ol class="steps">
-          <li><span>1</span><p>Choose one or more brownies.</p></li>
-          <li><span>2</span><p>Pick frostings for each brownie.</p></li>
-          <li><span>3</span><p>Add your preferred choco chips.</p></li>
-          <li><span>4</span><p>Review your order and delivery information.</p></li>
-          <li><span>5</span><p>Send your order through WhatsApp.</p></li>
-        </ol>
-      </div>
-    </section>
-
-    <!-- ================= DELIVERY ================= -->
-    <section class="section delivery" id="delivery">
-      <div class="container delivery__inner">
-        <div class="delivery__content">
-          <p class="eyebrow">Delivery</p>
-          <h2 class="section__title">Freshly made, delivered with love</h2>
-          <p>
-            Freshly baked in our Medavakkam kitchen and packed with care for
-            delivery to your door.
-          </p>
-          <p class="delivery-note" data-delivery-msg></p>
-        </div>
-        <div class="delivery__table" role="table" aria-label="Delivery charges by distance">
-          <div class="drow drow--head" role="row">
-            <span role="columnheader">Distance</span>
-            <span role="columnheader">Delivery charge</span>
-          </div>
-          <div class="drow" role="row"><span>Up to 7 km</span><span>Free</span></div>
-          <div class="drow" role="row"><span>8 km</span><span>₹10</span></div>
-          <div class="drow" role="row"><span>9 km</span><span>₹20</span></div>
-          <div class="drow" role="row"><span>10 km</span><span>₹30</span></div>
-          <div class="drow" role="row"><span>12 km</span><span>₹50</span></div>
-          <div class="drow" role="row"><span>15 km</span><span>₹80</span></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ================= CONTACT ================= -->
-    <section class="section section--cream contact" id="contact">
-      <div class="container contact__inner">
-        <div>
-          <p class="eyebrow">Contact</p>
-          <h2 class="section__title">Let's bake something sweet</h2>
-          <p class="contact__lede">
-            Have a question or a special request? Message us on WhatsApp —
-            we'd love to help.
-          </p>
-          <ul class="contact__list">
-            <li><span>Location</span>Medavakkam, Chennai, Tamil Nadu, India</li>
-            <li><span>Order &amp; Enquiry</span>WhatsApp only</li>
-            <li><span>Hours</span>Freshly baked to order</li>
+          <ul class="gallery" aria-label="Celebration orders">
+            <li class="gallery__item">
+              <figure>
+                <img src="assets/images/celebrations/first-birthday-tier-cake.webp" width="720" height="900" loading="lazy" alt="Two-tier first birthday cake with gold butterflies and pink rosettes" />
+                <figcaption>First birthday cake</figcaption>
+              </figure>
+            </li>
+            <li class="gallery__item">
+              <figure>
+                <img src="assets/images/celebrations/birthday-brownie-stack.webp" width="720" height="900" loading="lazy" alt="Stacked birthday brownies with gold balls and a Happy Birthday topper" />
+                <figcaption>Birthday brownie stack</figcaption>
+              </figure>
+            </li>
+            <li class="gallery__item">
+              <figure>
+                <img src="assets/images/celebrations/birthday-blondie-stack.webp" width="720" height="900" loading="lazy" alt="Stacked choco-chip blondies with a gold Happy Birthday topper and butterfly" />
+                <figcaption>Birthday blondie stack</figcaption>
+              </figure>
+            </li>
+            <li class="gallery__item">
+              <figure>
+                <img src="assets/images/celebrations/heart-red-velvet-cake.webp" width="720" height="900" loading="lazy" alt="Heart-shaped red velvet birthday cake with red hearts and a gold Happy Birthday topper" />
+                <figcaption>Heart red velvet cake</figcaption>
+              </figure>
+            </li>
+            <li class="gallery__item">
+              <figure>
+                <img src="assets/images/celebrations/third-birthday-tier-cake.webp" width="720" height="900" loading="lazy" alt="Two-tier third birthday cake with a lit glass tier, chocolate drips and gold butterflies" />
+                <figcaption>Third birthday cake</figcaption>
+              </figure>
+            </li>
+            <li class="gallery__item">
+              <figure>
+                <img src="assets/images/celebrations/chocolate-drip-cake.webp" width="720" height="900" loading="lazy" alt="Chocolate drip cake topped with chocolates and a gold fan" />
+                <figcaption>Chocolate drip cake</figcaption>
+              </figure>
+            </li>
+            <li class="gallery__item">
+              <figure>
+                <img src="assets/images/celebrations/message-brownie-slab.webp" width="720" height="900" loading="lazy" alt="Brownie slab with a Happy Birthday message" />
+                <figcaption>Message brownie</figcaption>
+              </figure>
+            </li>
+            <li class="gallery__item">
+              <figure>
+                <img src="assets/images/celebrations/butterfly-birthday-cake.webp" width="720" height="900" loading="lazy" alt="Chocolate birthday cake with gold butterflies and a number two topper" />
+                <figcaption>Butterfly birthday cake</figcaption>
+              </figure>
+            </li>
+            <li class="gallery__item">
+              <figure>
+                <img src="assets/images/celebrations/swirl-brownie-slab.webp" width="720" height="900" loading="lazy" alt="Brownie slab with dark and milk chocolate feather swirls and choco chips" />
+                <figcaption>Chocolate swirl brownie</figcaption>
+              </figure>
+            </li>
+            <li class="gallery__item">
+              <figure>
+                <img src="assets/images/celebrations/gold-chocolate-cake.webp" width="720" height="900" loading="lazy" alt="Chocolate cake with a gold fan, gold balls and butterflies" />
+                <figcaption>Gold chocolate cake</figcaption>
+              </figure>
+            </li>
+            <li class="gallery__item">
+              <figure>
+                <img src="assets/images/celebrations/butterfly-brownie-stack.webp" width="720" height="900" loading="lazy" alt="Stacked brownies with a gold butterfly, gold balls and a Happy Birthday topper" />
+                <figcaption>Butterfly brownie stack</figcaption>
+              </figure>
+            </li>
+            <li class="gallery__item">
+              <figure>
+                <img src="assets/images/celebrations/birthday-sheet-cake.webp" width="720" height="900" loading="lazy" alt="Chocolate birthday sheet cake with a Happy Birthday topper" />
+                <figcaption>Birthday sheet cake</figcaption>
+              </figure>
+            </li>
+            <li class="gallery__item">
+              <figure>
+                <img src="assets/images/celebrations/milk-swirl-brownie.webp" width="720" height="900" loading="lazy" alt="Square brownie with a milk chocolate feather swirl and choco chip border" />
+                <figcaption>Milk chocolate swirl brownie</figcaption>
+              </figure>
+            </li>
+            <li class="gallery__item">
+              <figure>
+                <img src="assets/images/celebrations/chocolate-truffle-cake.webp" width="720" height="900" loading="lazy" alt="Glossy chocolate truffle cake topped with chocolates" />
+                <figcaption>Chocolate truffle cake</figcaption>
+              </figure>
+            </li>
           </ul>
-          <a class="btn btn--whats btn--lg" data-enquiry href="#" target="_blank" rel="noopener">
-            Enquire on WhatsApp
-          </a>
+
+          <div class="celebrations__cta">
+            <a class="btn btn--primary btn--lg" data-custom-enquiry href="#" target="_blank" rel="noopener">Plan a Custom Cake</a>
+          </div>
         </div>
-        <div class="contact__card">
-          <h3>Ready for something sweet?</h3>
-          <p>Pick your brownie, choose egg or eggless and customise it your way.</p>
-          <button class="btn btn--primary btn--block" data-scroll="catalogue">
-            Start Your Order
-          </button>
-          <button class="btn btn--ghost btn--block" data-reset>Clear Saved Order</button>
+      </section>
+
+      <!-- ================= HOW TO ORDER ================= -->
+      <section class="section section--choc" id="how" aria-labelledby="howTitle">
+        <div class="container">
+          <header class="section__head">
+            <p class="eyebrow eyebrow--light">Simple Steps</p>
+            <h2 class="section__title section__title--light" id="howTitle">How to Order</h2>
+            <p class="section__sub section__sub--light">
+              No sign-up and no online payment. We confirm every order personally on WhatsApp.
+            </p>
+          </header>
+          <ol class="steps">
+            <li><span>1</span><p>Pick a cake, brownie or blondie.</p></li>
+            <li><span>2</span><p>Choose size, egg or eggless and extras.</p></li>
+            <li><span>3</span><p>Review your order and add your name.</p></li>
+            <li><span>4</span><p>Send it on WhatsApp. We confirm personally.</p></li>
+          </ol>
         </div>
-      </div>
-    </section>
+      </section>
+
+      <!-- ================= DELIVERY ================= -->
+      <section class="section delivery" id="delivery" aria-labelledby="deliveryTitle">
+        <div class="container delivery__inner">
+          <div class="delivery__content">
+            <p class="eyebrow">Delivery</p>
+            <h2 class="section__title" id="deliveryTitle">Freshly made, delivered with love</h2>
+            <p class="delivery-note" data-delivery-msg></p>
+          </div>
+          <div class="delivery__table" role="table" aria-label="Delivery charges by distance">
+            <div class="drow drow--head" role="row">
+              <span role="columnheader">Distance</span>
+              <span role="columnheader">Delivery charge</span>
+            </div>
+            <div class="drow" role="row"><span role="cell">Up to 7 km</span><span role="cell">Free</span></div>
+            <div class="drow" role="row"><span role="cell">8 km</span><span role="cell">₹10</span></div>
+            <div class="drow" role="row"><span role="cell">9 km</span><span role="cell">₹20</span></div>
+            <div class="drow" role="row"><span role="cell">10 km</span><span role="cell">₹30</span></div>
+            <div class="drow" role="row"><span role="cell">12 km</span><span role="cell">₹50</span></div>
+            <div class="drow" role="row"><span role="cell">15 km</span><span role="cell">₹80</span></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= COMING SOON ================= -->
+      <section class="section soon" id="coming-soon" aria-labelledby="soonTitle">
+        <div class="container">
+          <header class="section__head">
+            <p class="eyebrow">Coming Soon</p>
+            <h2 class="section__title" id="soonTitle">The Yazh family is growing</h2>
+            <p class="section__sub">Tap &ldquo;Notify me&rdquo; and we&rsquo;ll message you on WhatsApp when they launch.</p>
+          </header>
+          <div class="soon-grid" id="soonGrid"><!-- JS injected --></div>
+        </div>
+      </section>
+
+      <!-- ================= CONTACT ================= -->
+      <section class="section section--cream contact" id="contact" aria-labelledby="contactTitle">
+        <div class="container contact__inner">
+          <div>
+            <p class="eyebrow">Contact</p>
+            <h2 class="section__title" id="contactTitle">Let's bake something sweet</h2>
+            <p class="contact__lede">
+              Have a question or a special request? Message us on WhatsApp.
+              We'd love to help.
+            </p>
+            <ul class="contact__list">
+              <li><span>Location</span>Medavakkam, Chennai, Tamil Nadu, India</li>
+              <li><span>Order &amp; Enquiry</span>WhatsApp only</li>
+              <li><span>Hours</span>Freshly baked to order</li>
+            </ul>
+            <a class="btn btn--whats btn--lg" data-enquiry href="#" target="_blank" rel="noopener">Enquire on WhatsApp</a>
+          </div>
+          <div class="contact__card">
+            <h3>Ready for something sweet?</h3>
+            <p>Pick a cake, brownie or blondie, choose egg or eggless and make it yours.</p>
+            <button class="btn btn--primary btn--block" type="button" data-go-menu>Start Your Order</button>
+            <button class="btn btn--ghost btn--block" type="button" data-reset>Clear Saved Order</button>
+          </div>
+        </div>
+      </section>
+    </main>
 
     <!-- ================= FOOTER ================= -->
     <footer class="footer">
       <div class="container footer__grid">
         <div class="footer__col footer__col--brand">
           <div class="footer__brand">
-            <span class="brand__mark">Y</span>
+            <img class="brand__logo brand__logo--footer" src="assets/logo/logo.webp" width="256" height="256" loading="lazy" alt="Yazh Haven Bakes logo" />
             <div>
-              <strong>Yazh Home Bakes</strong>
+              <strong>Yazh Haven Bakes</strong>
               <p>Happiness in Every Bite</p>
             </div>
           </div>
-          <p class="footer__about">
-            Homemade desserts, freshly baked to order in Medavakkam, Chennai.
-          </p>
+          <p class="footer__about">Homemade cakes, brownies and blondies, freshly baked to order in Medavakkam, Chennai.</p>
           <a class="btn btn--whats btn--sm" data-enquiry href="#" target="_blank" rel="noopener">Chat on WhatsApp</a>
         </div>
-        <nav class="footer__col" aria-label="Menu">
+        <nav class="footer__col footer__col--links" aria-label="Menu categories">
           <h4>Menu</h4>
-          <a href="#menu">Brownies</a>
-          <a href="#coming-soon">Blondies <em>Soon</em></a>
+          <a href="#menu" data-category="brownies">Brownies</a>
+          <a href="#menu" data-category="cakes">Cakes</a>
+          <a href="#menu" data-category="blondies">Blondies</a>
           <a href="#coming-soon">Cookies <em>Soon</em></a>
           <a href="#coming-soon">Ice Creams <em>Soon</em></a>
         </nav>
-        <nav class="footer__col" aria-label="Explore">
+        <nav class="footer__col footer__col--links" aria-label="Explore">
           <h4>Explore</h4>
-          <a href="#about">Our Story</a>
+          <a href="#celebrations">Celebrations</a>
           <a href="#how">How to Order</a>
           <a href="#delivery">Delivery</a>
           <a href="#contact">Contact</a>
@@ -398,201 +386,119 @@
         <div class="footer__col">
           <h4>Visit</h4>
           <p>Orders via WhatsApp only</p>
-          <a href="https://www.instagram.com/yazhhomebakes/" target="_blank" rel="noopener noreferrer">Instagram</a>
+          <a href="https://www.instagram.com/yazh_haven_bakes/" target="_blank" rel="noopener noreferrer">Instagram</a>
         </div>
       </div>
       <div class="container footer__bottom">
-        <p>© <span id="year"></span> Yazh Home Bakes. Orders are placed and confirmed personally over WhatsApp.</p>
-        <p><br>Designed &amp; Developed by Venkhat Balaji.</p>
+        <p>© <span id="year"></span> Yazh Haven Bakes.</p>
+        <p>Designed &amp; Developed by Venkhat Balaji.</p>
       </div>
     </footer>
 
-    <!-- ================= ORDER FLOW (steps) ================= -->
-    <div class="order-flow" id="orderFlow" aria-hidden="true">
-      <div class="order-flow__overlay" id="flowOverlay"></div>
-      <div class="order-flow__panel" role="dialog" aria-modal="true" aria-label="Customise your order">
-        <div class="order-flow__top">
-          <div class="order-flow__title">
-            <strong>Build Your Order</strong>
-            <span>Yazh Home Bakes</span>
+    <!-- ================= ITEM SHEET (customise one product) ================= -->
+    <dialog class="sheet sheet--item" id="itemSheet" aria-labelledby="itemName">
+      <form class="sheet__panel" id="itemForm" novalidate>
+        <button type="button" class="sheet__close sheet__close--float" data-close-sheet aria-label="Close">&times;</button>
+        <div class="sheet__scroll">
+          <div class="item-media" id="itemMedia"></div>
+          <div class="item-body">
+            <p class="item-kicker" id="itemKicker"></p>
+            <h2 class="item-name" id="itemName"></h2>
+            <p class="item-desc" id="itemDesc"></p>
+            <div id="itemOptions"><!-- JS injected --></div>
           </div>
-          <button class="order-flow__close" id="closeFlow" aria-label="Close order flow">×</button>
         </div>
-
-        <!-- Progress indicator -->
-        <ol class="progress" aria-label="Order progress">
-          <li class="progress__step is-done" data-stage="1"><span>1</span><em>Brownie</em></li>
-          <li class="progress__step is-active" data-stage="2">
-            <button type="button" class="progress__action" data-progress-step="2"><span>2</span><em>Frosting</em></button>
-          </li>
-          <li class="progress__step" data-stage="3">
-            <button type="button" class="progress__action" data-progress-step="3"><span>3</span><em>Choco Chips</em></button>
-          </li>
-          <li class="progress__step" data-stage="4">
-            <button type="button" class="progress__action" data-progress-step="4"><span>4</span><em>Summary</em></button>
-          </li>
-        </ol>
-
-        <div class="order-flow__scroll" id="flowScroll">
-          <!-- STEP: FROSTING -->
-          <section class="step is-active" id="step-frosting">
-            <p class="step__for" data-draft-label></p>
-            <h2 class="step__title">Make It Extra Special – Choose Your Frosting</h2>
-            <p class="step__sub">
-              Select any number of frostings. Each frosting is <strong id="frostingRate">₹100</strong>. Tap again to
-              remove.
-            </p>
-            <div class="option-grid" id="frostingGrid"></div>
-            <div class="step__bar">
-              <div class="step__meta">
-                <span><strong id="frostingCount">0</strong> selected</span>
-                <span>Frosting subtotal: <strong id="frostingSubtotal">₹0</strong></span>
-              </div>
-              <div class="step__actions">
-                <button class="btn btn--ghost" id="frostingBack">Back</button>
-                <button class="btn btn--outline" id="frostingSkip">Skip</button>
-                <button class="btn btn--primary" id="frostingNext">Continue</button>
-              </div>
-            </div>
-          </section>
-
-          <!-- STEP: CHIPS -->
-          <section class="step" id="step-chips">
-            <p class="step__for" data-draft-label></p>
-            <h2 class="step__title">Add Some Extra Chocolate!</h2>
-            <p class="step__sub">
-              Pick your choco chips. Each option is <strong id="chipsRate">₹10</strong>. Tap again to remove.
-            </p>
-            <div class="option-grid option-grid--3" id="chipsGrid"></div>
-            <div class="step__bar">
-              <div class="step__meta">
-                <span><strong id="chipsCount">0</strong> selected</span>
-                <span>Choco chips subtotal: <strong id="chipsSubtotal">₹0</strong></span>
-              </div>
-              <div class="step__actions">
-                <button class="btn btn--ghost" id="chipsBack">Back</button>
-                <button class="btn btn--outline" id="chipsSkip">Skip</button>
-                <button class="btn btn--primary" id="chipsNext">Add to Order</button>
-              </div>
-            </div>
-          </section>
-
-          <!-- STEP: SUMMARY -->
-          <section class="step" id="step-summary">
-            <h2 class="step__title">Order Summary</h2>
-            <div class="summary" id="summaryBody"><!-- JS injected --></div>
-
-            <form class="cust-form" id="custForm" novalidate>
-              <h3>Your Details</h3>
-              <div class="field">
-                <label for="custName">Name <span aria-hidden="true">*</span></label>
-                <input id="custName" name="name" type="text" autocomplete="name" placeholder="Your full name" required />
-                <small class="field__err" id="custNameErr"></small>
-              </div>
-            </form>
-          </section>
-        </div>
-
-        <!-- Sticky footer actions -->
-        <div class="order-flow__foot" id="summaryFoot">
-          <button class="btn btn--ghost" id="summaryAdd">+ Add Another Brownie</button>
-          <button class="btn btn--whats btn--lg" id="placeOrder">
-            <svg viewBox="0 0 32 32" width="20" height="20" aria-hidden="true">
-              <path fill="currentColor" d="M16 3C9 3 3.5 8.5 3.5 15.5c0 2.4.7 4.6 1.8 6.5L3 29l7.2-2.2c1.8 1 3.8 1.5 5.8 1.5 7 0 12.5-5.5 12.5-12.5S23 3 16 3zm0 22.6c-1.8 0-3.5-.5-5-1.4l-.4-.2-4.3 1.3 1.3-4.2-.2-.4c-1-1.6-1.5-3.4-1.5-5.2 0-5.6 4.6-10.1 10.3-10.1 5.6 0 10.1 4.5 10.1 10.1S21.6 25.6 16 25.6z"/>
-            </svg>
-            Place Order via WhatsApp
+        <footer class="sheet__foot sheet__foot--row">
+          <div class="qty" role="group" aria-label="Quantity">
+            <button type="button" class="qty__btn" data-item-qty="-1" aria-label="Decrease quantity">&minus;</button>
+            <output class="qty__value" id="itemQty" aria-live="polite">1</output>
+            <button type="button" class="qty__btn" data-item-qty="1" aria-label="Increase quantity">+</button>
+          </div>
+          <button type="submit" class="btn btn--add sheet__cta" id="itemSubmit">
+            <span id="itemSubmitLabel">Add to Order</span>
+            <strong id="itemSubmitPrice">₹0</strong>
           </button>
-        </div>
-      </div>
-    </div>
+        </footer>
+      </form>
+    </dialog>
 
-    <!-- ================= CART BAR ================= -->
-    <div class="cart-bar" id="cartBar" hidden>
-      <button type="button" class="cart-bar__btn" id="cartOpen">
-        <span class="cart-bar__info">
-          <strong id="cartCount">0 brownies</strong>
-          <span id="cartTotal">₹0</span>
-        </span>
-        <span class="cart-bar__cta">View Order</span>
-      </button>
-    </div>
-
-    <!-- ================= CUSTOMER STORIES ================= -->
-    <button class="stories-trigger" id="storiesOpen" type="button" title="Customer Stories" aria-haspopup="dialog" aria-controls="storiesDialog">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5 8 8 0 0 1-3.5-.8L4 20l1.2-4.1a7.5 7.5 0 1 1 14.8-4.4Z"/><path d="M9 10h.01M12.5 10h.01M16 10h.01"/></svg>
-      <span>Customer Stories</span>
-    </button>
-    <dialog class="stories-dialog" id="storiesDialog" aria-labelledby="storiesTitle">
-      <header class="stories-dialog__head">
-        <div>
-          <p class="eyebrow">Customer Stories</p>
-          <h2 id="storiesTitle">Made for moments worth celebrating</h2>
-          <p>A few kind words from customers who made their brownie orders personal.</p>
-        </div>
-        <button class="stories-dialog__close" id="storiesClose" type="button" aria-label="Close customer stories">&times;</button>
-      </header>
-      <div class="stories-dialog__body">
-        <div class="feedback-grid">
-          <article class="feedback-card">
-            <div class="feedback-card__media">
-              <img src="assets/images/customer-orders/birthday-brownie.webp" alt="Customized brownie order for a birthday celebration" loading="lazy" onerror="this.closest('.feedback-card__media').hidden = true" />
-            </div>
-            <div class="feedback-card__body">
-              <blockquote><p>&ldquo;Ordered brownies for a birthday celebration and everyone loved them! They were so rich and fudgy, and the presentation was really nice. Definitely ordering again!&rdquo;</p></blockquote>
-            </div>
-          </article>
-          <article class="feedback-card">
-            <div class="feedback-card__media">
-              <img src="assets/images/customer-orders/brownie-box.jpg" alt="Freshly made brownie box order" loading="lazy" onerror="this.closest('.feedback-card__media').hidden = true" />
-            </div>
-            <div class="feedback-card__body">
-              <blockquote><p>&ldquo;The brownies were absolutely delicious! Loved the chocolatey taste and soft texture. They were freshly made and really satisfying. Thank you!&rdquo;</p></blockquote>
-            </div>
-          </article>
-          <article class="feedback-card">
-            <div class="feedback-card__media">
-              <img src="assets/images/customer-orders/custom-brownie.webp" alt="Custom decorated brownie order" loading="lazy" onerror="this.closest('.feedback-card__media').hidden = true" />
-            </div>
-            <div class="feedback-card__body">
-              <blockquote><p>&ldquo;The brownies looked beautiful and tasted even better! Loved the chocolate combination and the personal touch. Perfect for a special occasion. Highly recommend!&rdquo;</p></blockquote>
-            </div>
-          </article>
+    <!-- ================= ADD-ON CLOSE-UP ================= -->
+    <dialog class="zoom" id="zoomDialog" aria-labelledby="zoomName">
+      <div class="zoom__panel">
+        <button type="button" class="sheet__close sheet__close--float" data-close-sheet aria-label="Close">&times;</button>
+        <img class="zoom__img" id="zoomImg" alt="" width="800" height="537" />
+        <div class="zoom__body">
+          <p class="item-kicker" id="zoomKicker"></p>
+          <h2 class="zoom__name" id="zoomName"></h2>
+          <p class="zoom__type" id="zoomType"></p>
+          <p class="zoom__note" id="zoomNote" hidden>Shown on a brownie. Your blondie gets the same topping.</p>
+          <button type="button" class="btn btn--add zoom__cta" id="zoomToggle">Add</button>
         </div>
       </div>
     </dialog>
 
-    <!-- ================= FLOATING WHATSAPP ================= -->
+    <!-- ================= CART SHEET (review + checkout) ================= -->
+    <dialog class="sheet sheet--cart" id="cartSheet" aria-labelledby="cartTitle">
+      <div class="sheet__panel">
+        <header class="sheet__head">
+          <div>
+            <h2 id="cartTitle">Your Order</h2>
+            <p id="cartMeta">No items yet</p>
+          </div>
+          <button type="button" class="sheet__close" data-close-sheet aria-label="Close your order">&times;</button>
+        </header>
+        <div class="sheet__scroll" id="cartScroll">
+          <div id="cartBody"><!-- JS injected --></div>
+          <form class="cust-form" id="custForm" novalidate>
+            <div class="field">
+              <label for="custName">Your name <span aria-hidden="true">*</span></label>
+              <input id="custName" name="name" type="text" autocomplete="name" maxlength="60" placeholder="So we know who's ordering" required aria-describedby="custNameErr" />
+              <small class="field__err" id="custNameErr"></small>
+            </div>
+          </form>
+        </div>
+        <footer class="sheet__foot" id="cartFoot">
+          <div class="cart-total">
+            <span>Total</span>
+            <strong id="cartTotal">₹0</strong>
+            <small>+ delivery</small>
+          </div>
+          <button type="button" class="btn btn--whats btn--lg btn--block" id="placeOrder">
+            <svg viewBox="0 0 32 32" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M16 3C9 3 3.5 8.5 3.5 15.5c0 2.4.7 4.6 1.8 6.5L3 29l7.2-2.2c1.8 1 3.8 1.5 5.8 1.5 7 0 12.5-5.5 12.5-12.5S23 3 16 3zm0 22.6c-1.8 0-3.5-.5-5-1.4l-.4-.2-4.3 1.3 1.3-4.2-.2-.4c-1-1.6-1.5-3.4-1.5-5.2 0-5.6 4.6-10.1 10.3-10.1 5.6 0 10.1 4.5 10.1 10.1S21.6 25.6 16 25.6z" /></svg>
+            Place Order on WhatsApp
+          </button>
+        </footer>
+      </div>
+    </dialog>
+
+    <!-- ================= MOBILE DOCK ================= -->
+    <nav class="dock" id="dock" aria-label="Quick actions">
+      <button class="dock__item" type="button" data-go-menu>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.6" /><rect x="13" y="4" width="7" height="7" rx="1.6" /><rect x="4" y="13" width="7" height="7" rx="1.6" /><rect x="13" y="13" width="7" height="7" rx="1.6" /></svg>
+        <span>Menu</span>
+      </button>
+      <button class="dock__item dock__item--order" type="button" data-open-cart>
+        <span class="dock__icon">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8h12l-1 12H7L6 8Z" /><path d="M9 8a3 3 0 0 1 6 0" /></svg>
+          <b class="count-badge" data-cart-count hidden>0</b>
+        </span>
+        <span id="dockOrderLabel">Order</span>
+      </button>
+      <a class="dock__item dock__item--whats" data-enquiry href="#" target="_blank" rel="noopener">
+        <svg class="dock__fill" viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" d="M16 3C9 3 3.5 8.5 3.5 15.5c0 2.4.7 4.6 1.8 6.5L3 29l7.2-2.2c1.8 1 3.8 1.5 5.8 1.5 7 0 12.5-5.5 12.5-12.5S23 3 16 3zm0 22.6c-1.8 0-3.5-.5-5-1.4l-.4-.2-4.3 1.3 1.3-4.2-.2-.4c-1-1.6-1.5-3.4-1.5-5.2 0-5.6 4.6-10.1 10.3-10.1 5.6 0 10.1 4.5 10.1 10.1S21.6 25.6 16 25.6z" /></svg>
+        <span>Chat</span>
+      </a>
+    </nav>
+
+    <!-- ================= FLOATING WHATSAPP (tablet & desktop) ================= -->
     <a class="fab" data-enquiry href="#" aria-label="Enquire on WhatsApp" target="_blank" rel="noopener">
       <svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true">
-        <path fill="currentColor" d="M16 3C9 3 3.5 8.5 3.5 15.5c0 2.4.7 4.6 1.8 6.5L3 29l7.2-2.2c1.8 1 3.8 1.5 5.8 1.5 7 0 12.5-5.5 12.5-12.5S23 3 16 3zm0 22.6c-1.8 0-3.5-.5-5-1.4l-.4-.2-4.3 1.3 1.3-4.2-.2-.4c-1-1.6-1.5-3.4-1.5-5.2 0-5.6 4.6-10.1 10.3-10.1 5.6 0 10.1 4.5 10.1 10.1S21.6 25.6 16 25.6zm5.7-7.5c-.3-.2-1.8-.9-2.1-1-.3-.1-.5-.2-.7.2-.2.3-.8 1-1 1.2-.2.2-.4.2-.7.1-1.8-.9-3-1.6-4.2-3.6-.3-.5.3-.5.9-1.6.1-.2 0-.4 0-.6s-.7-1.7-1-2.3c-.3-.6-.5-.5-.7-.5h-.6c-.2 0-.6.1-.9.4-.3.3-1.2 1.2-1.2 2.9 0 1.7 1.2 3.4 1.4 3.6.2.2 2.4 3.7 5.9 5.2 2.2.9 3 1 4.1.9.7-.1 1.8-.7 2.1-1.5.3-.7.3-1.4.2-1.5-.1-.2-.3-.3-.6-.4z"/>
+        <path fill="currentColor" d="M16 3C9 3 3.5 8.5 3.5 15.5c0 2.4.7 4.6 1.8 6.5L3 29l7.2-2.2c1.8 1 3.8 1.5 5.8 1.5 7 0 12.5-5.5 12.5-12.5S23 3 16 3zm0 22.6c-1.8 0-3.5-.5-5-1.4l-.4-.2-4.3 1.3 1.3-4.2-.2-.4c-1-1.6-1.5-3.4-1.5-5.2 0-5.6 4.6-10.1 10.3-10.1 5.6 0 10.1 4.5 10.1 10.1S21.6 25.6 16 25.6zm5.7-7.5c-.3-.2-1.8-.9-2.1-1-.3-.1-.5-.2-.7.2-.2.3-.8 1-1 1.2-.2.2-.4.2-.7.1-1.8-.9-3-1.6-4.2-3.6-.3-.5.3-.5.9-1.6.1-.2 0-.4 0-.6s-.7-1.7-1-2.3c-.3-.6-.5-.5-.7-.5h-.6c-.2 0-.6.1-.9.4-.3.3-1.2 1.2-1.2 2.9 0 1.7 1.2 3.4 1.4 3.6.2.2 2.4 3.7 5.9 5.2 2.2.9 3 1 4.1.9.7-.1 1.8-.7 2.1-1.5.3-.7.3-1.4.2-1.5-.1-.2-.3-.3-.6-.4z" />
       </svg>
     </a>
 
-    <!-- Toast -->
-    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <div class="toast" id="toast" role="status" aria-live="polite" popover="manual"></div>
 
-    <script src="js/script.js?v=12"></script>
-    <script>
-      // Hero/about imagery with graceful fallback (replace in assets/images/).
-      (function () {
-        function set(id, src, fb) {
-          var el = document.getElementById(id);
-          if (!el) return;
-          el.onerror = function () {
-            el.onerror = null;
-            el.src = fb;
-          };
-          el.src = src;
-        }
-        var fbHero =
-          "data:image/svg+xml;utf8," +
-          encodeURIComponent(
-            "<svg xmlns='http://www.w3.org/2000/svg' width='800' height='900'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='#4a2c1a'/><stop offset='1' stop-color='#241410'/></linearGradient></defs><rect width='800' height='900' fill='url(#g)'/><text x='400' y='460' fill='#F5EBDD' font-family='Georgia,serif' font-size='54' font-weight='700' text-anchor='middle'>Yazh Home Bakes</text><text x='400' y='520' fill='#A07852' font-family='Arial' font-size='22' letter-spacing='4' text-anchor='middle'>PREMIUM BROWNIES</text></svg>"
-          );
-        set("heroImg", "assets/images/brownies/choco-overload.jpg", fbHero);
-        set("heroImg2", "assets/images/brownies/midnight-snow.jpg", fbHero);
-        set("aboutImg", "assets/images/brownies/fudge-classic.jpg", fbHero);
-      })();
-    </script>
+    <script src="js/script.js?v=33"></script>
   </body>
 </html>

@@ -1,7 +1,6 @@
 # Logo & social assets
 
-Place brand assets here:
-
-- favicon.png        → browser tab icon (replace the inline SVG favicon in index.html if desired)
-- og-image.jpg       → 1200×630px image used when the site is shared (Open Graph)
-- logo.png / logo.svg → optional logo for the header
+- logo.webp            → round logo in the header and footer
+- favicon.png          → browser tab icon (64×64)
+- apple-touch-icon.png → home-screen icon on phones (180×180)
+- og-image.jpg         → 1200×630px image used when the site is shared (Open Graph)
