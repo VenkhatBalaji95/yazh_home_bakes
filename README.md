@@ -116,7 +116,7 @@ Everything is centralised in `js/script.js`:
 - `CONFIG.frostingPrices`, `CONFIG.chipPrices` — add-on price per item by brownie
   weight (frosting ₹50 / ₹100 / ₹200, chips ₹5 / ₹10 / ₹20 for 250g / 500g / 1kg).
 - `CONFIG.cakeMessageMax`, `CONFIG.maxQty` — cake message length and quantity limit.
-- `CONFIG.deliveryMessage`, `CONFIG.deliveryShort` — the delivery policy text (full and short).
+- `CONFIG.deliveryMessage`, `CONFIG.deliveryShort`, `CONFIG.beyondDeliveryMessage` — the delivery policy text (full, short and beyond 20 km).
 
 All totals are computed from one central order state, so prices stay consistent
 on every screen.

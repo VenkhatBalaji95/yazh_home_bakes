@@ -15,9 +15,11 @@
     brand: "Yazh Haven Bakes",
 
     deliveryMessage:
-      "🚚 Free delivery within 7 km of Medavakkam, Chennai. Beyond that, ₹10 per extra km (rounded up). Final charges are confirmed by Yazh Haven Bakes.",
+      "🚚 We deliver up to 20 km from Medavakkam, Chennai. Free within 7 km, then ₹10 per extra km (rounded up). Final charges are confirmed by Yazh Haven Bakes.",
     deliveryShort:
-      "Free delivery within 7 km of Medavakkam. Beyond that, charges are confirmed on WhatsApp.",
+      "Free delivery within 7 km of Medavakkam, then ₹10 per extra km up to 20 km. Charges are confirmed on WhatsApp.",
+    beyondDeliveryMessage:
+      "📍 Beyond 20 km? You can collect your order from our place in Medavakkam, or book a third-party service like Porter or Rapido Parcel to pick it up. Third-party fees are paid by the customer and are not included in the product price.",
 
     // Brownie add-on price per selected item, by brownie weight.
     frostingPrices: { "250g": 49, "500g": 99, "1kg": 199 },
@@ -575,6 +577,7 @@
       L.push("");
     });
     L.push("*Total: " + inr(orderTotal()) + "* + delivery charges");
+    L.push("(Delivery up to 20 km. Beyond that, I can pick up or book Porter / Rapido Parcel at my own cost.)");
     L.push("");
     L.push("Please confirm my order. Thank you!");
     return L.join("\n");
@@ -1097,7 +1100,8 @@
            <button type="button" class="btn btn--ghost" data-go-menu>+ Add More Items</button>
            <button type="button" class="link-btn link-btn--danger" data-cart-clear>Clear Order</button>
          </div>
-         <p class="cart-note">${CONFIG.deliveryShort}</p>`;
+         <p class="cart-note">${CONFIG.deliveryShort}</p>
+         <p class="cart-note">${CONFIG.beyondDeliveryMessage}</p>`;
     $("#custName").value = state.customer.name || "";
   }
 
@@ -1423,6 +1427,7 @@
      ====================================================================== */
   function injectStatic() {
     $$("[data-delivery-msg]").forEach((el) => (el.textContent = CONFIG.deliveryMessage));
+    $$("[data-beyond-delivery-msg]").forEach((el) => (el.textContent = CONFIG.beyondDeliveryMessage));
     $$("[data-enquiry]").forEach((a) => (a.href = waUrl(ENQUIRY_MESSAGE)));
     $$("[data-custom-enquiry]").forEach((a) => (a.href = waUrl(CUSTOM_ENQUIRY_MESSAGE)));
     const year = $("#year");

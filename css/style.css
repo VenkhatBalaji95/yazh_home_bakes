@@ -986,6 +986,9 @@ h5 {
   color: var(--choc);
   font-size: 0.88rem;
 }
+.delivery-note + .delivery-note {
+  margin-top: 0.6rem;
+}
 .delivery__table {
   overflow: hidden;
   border: 1px solid var(--line);
@@ -1859,6 +1862,9 @@ h5 {
   background: var(--beige);
   color: var(--choc-soft);
   font-size: 0.8rem;
+}
+.cart-note + .cart-note {
+  margin-top: 0.5rem;
 }
 .cart-empty {
   padding: 1.5rem 0.5rem 2rem;
