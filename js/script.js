@@ -513,13 +513,13 @@
 
   const ENQUIRY_MESSAGE =
     "Hello Yazh Haven Bakes!\n\n" +
-    "I came across your website and would like to enquire about your cakes and brownies.\n\n" +
+    "I came across your website and would like to enquire about your cakes, brownies and blondies.\n\n" +
     "Could you please help me with some details?\n\n" +
     "Thank you!";
 
   const CUSTOM_ENQUIRY_MESSAGE =
     "Hello Yazh Haven Bakes!\n\n" +
-    "I'd love to enquire about a custom order (cake / brownies).\n\n" +
+    "I'd love to enquire about a custom order (cake / brownies / blondies).\n\n" +
     "Here's what I'm imagining:\n" +
     "[Occasion, date, design, size or any details you have]\n\n" +
     "Could you let me know what's possible and the price? Thank you!";
