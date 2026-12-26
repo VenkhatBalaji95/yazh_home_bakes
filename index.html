@@ -38,13 +38,13 @@
       rel="stylesheet"
     />
 
-    <link rel="stylesheet" href="css/style.css?v=41" />
+    <link rel="stylesheet" href="css/style.css?v=50" />
   </head>
   <body>
     <a class="skip-link" href="#menu">Skip to menu</a>
 
     <div class="announce">
-      <p><strong>New:</strong> Celebration cakes are here · Freshly baked to order</p>
+      <p><a data-custom-enquiry href="#" target="_blank" rel="noopener"><strong>Celebrating something special?</strong><span class="announce__extra"> Custom cakes, brownies &amp; blondies, made just for you.</span> <span class="announce__cta">Plan it with us &rarr;</span></a></p>
     </div>
 
     <!-- ================= HEADER ================= -->
@@ -105,6 +105,9 @@
             </div>
             <div class="hero__img hero__img--float">
               <img src="assets/images/brownies/choco-overload.webp" width="800" height="536" loading="lazy" alt="Choco Overload brownies" />
+            </div>
+            <div class="hero__img hero__img--float hero__img--float-alt">
+              <img src="assets/images/blondies/classic-blondie.webp" width="720" height="900" loading="lazy" alt="Golden Melt Blondie" />
             </div>
             <div class="hero__badge" aria-hidden="true">
               <span>Happiness</span><strong>in Every</strong><span>Bite</span>
@@ -343,7 +346,7 @@
             </p>
             <ul class="contact__list">
               <li><span>Location</span>Medavakkam, Chennai, Tamil Nadu, India</li>
-              <li><span>Order &amp; Enquiry</span>WhatsApp only</li>
+              <li><span>Order &amp; Enquiry</span><a class="contact__whats" data-enquiry href="#" target="_blank" rel="noopener">WhatsApp only <span aria-hidden="true">&rarr;</span></a></li>
               <li><span>Hours</span>Freshly baked to order</li>
             </ul>
             <a class="btn btn--whats btn--lg" data-enquiry href="#" target="_blank" rel="noopener">Enquire on WhatsApp</a>
@@ -389,8 +392,11 @@
         </nav>
         <div class="footer__col">
           <h4>Visit</h4>
-          <p>Orders via WhatsApp only</p>
-          <a href="https://www.instagram.com/yazh_haven_bakes/" target="_blank" rel="noopener noreferrer">Instagram</a>
+          <a class="footer__whats" data-enquiry href="#" target="_blank" rel="noopener">Orders via WhatsApp only <span aria-hidden="true">&rarr;</span></a>
+          <a class="footer__insta" href="https://www.instagram.com/yazh_haven_bakes/" target="_blank" rel="noopener noreferrer" aria-label="Follow Yazh Haven Bakes on Instagram">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" /><circle cx="12" cy="12" r="4" /><circle cx="17.5" cy="6.5" r="1" /></svg>
+            <span>yazh_haven_bakes</span>
+          </a>
         </div>
       </div>
       <div class="container footer__bottom">
@@ -503,6 +509,6 @@
 
     <div class="toast" id="toast" role="status" aria-live="polite" popover="manual"></div>
 
-    <script src="js/script.js?v=35"></script>
+    <script src="js/script.js?v=39"></script>
   </body>
 </html>

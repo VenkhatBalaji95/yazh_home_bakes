@@ -322,6 +322,22 @@ h5 {
   color: #f3c98b;
   font-weight: 600;
 }
+.announce a {
+  color: inherit;
+}
+.announce__cta {
+  color: #f3c98b;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: rgba(243, 201, 139, 0.5);
+  text-underline-offset: 3px;
+  white-space: nowrap;
+}
+@media (max-width: 599px) {
+  .announce__extra {
+    display: none;
+  }
+}
 .header {
   position: sticky;
   top: 0;
@@ -1121,6 +1137,20 @@ h5 {
   letter-spacing: 0.14em;
   text-transform: uppercase;
 }
+.contact__whats {
+  align-self: flex-start;
+  color: var(--whats-dark);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.contact__whats span {
+  margin: 0;
+  color: inherit;
+  font-size: inherit;
+  letter-spacing: 0;
+  text-transform: none;
+}
 .contact__card {
   display: none;
   padding: 2rem 1.8rem;
@@ -1184,6 +1214,42 @@ h5 {
 }
 .footer__col p {
   color: rgba(234, 219, 200, 0.82);
+}
+.footer__col .footer__whats {
+  color: #8ee6ad;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.footer__col .footer__insta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  align-self: flex-start;
+  margin-top: 0.3rem;
+  padding: 0.5rem 0.95rem 0.5rem 0.6rem;
+  border-radius: 100px;
+  background: linear-gradient(45deg, #f9a03f, #e1306c 50%, #833ab4);
+  color: #fff;
+  font-weight: 600;
+  box-shadow: 0 6px 16px rgba(225, 48, 108, 0.25);
+  transition: transform 0.2s var(--ease), box-shadow 0.2s var(--ease);
+}
+.footer__col .footer__insta:hover {
+  color: #fff;
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(225, 48, 108, 0.35);
+}
+.footer__insta svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+}
+.footer__insta svg circle:last-child {
+  fill: currentColor;
+  stroke: none;
 }
 .footer__col--links,
 .footer__col--brand .btn {
@@ -1426,7 +1492,17 @@ h5 {
   object-fit: cover;
 }
 .item-media--cakes img {
-  object-position: 50% 68%;
+  object-position: 50% 46%;
+}
+/* Taller than 16:9 so the whole cake, topper to stand, fits in the portrait photos. */
+.item-media.item-media--cakes {
+  aspect-ratio: 10 / 9;
+}
+.item-media.item-media--blondies {
+  aspect-ratio: 4 / 3;
+}
+.item-media.item-media--blondies img {
+  object-position: 50% 71%;
 }
 .item-media .art {
   padding: 6% 22%;
@@ -2351,6 +2427,17 @@ html.is-locked .toast {
     transform: rotate(-4deg);
     animation: floaty 7s ease-in-out infinite;
   }
+  .hero__img--float-alt {
+    left: auto;
+    right: -1rem;
+    width: 34%;
+    transform: rotate(4deg);
+    animation-name: floaty-alt;
+    animation-delay: -3.5s;
+  }
+  .hero__img--float-alt img {
+    object-position: 50% 66%;
+  }
   .hero__badge {
     position: absolute;
     top: -16px;
@@ -2468,6 +2555,11 @@ html.is-locked .toast {
 @keyframes floaty {
   50% {
     transform: translateY(-10px) rotate(-4deg);
+  }
+}
+@keyframes floaty-alt {
+  50% {
+    transform: translateY(-10px) rotate(4deg);
   }
 }
 

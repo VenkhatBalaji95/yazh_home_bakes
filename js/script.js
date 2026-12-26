@@ -274,8 +274,8 @@
     {
       id: "classic-blondie",
       category: "blondies",
-      name: "Classic Blondie",
-      desc: "Soft, chewy and buttery, with chocolate chips and a caramel-like sweetness.",
+      name: "Golden Melt Blondie",
+      desc: "Soft, chewy and buttery, with chocolate chips, compound chocolate and a caramel-like sweetness.",
       prices: { "250g": 249, "500g": 499, "1kg": 999 },
       image: "assets/images/blondies/classic-blondie.webp",
       tone: "#c48f4c",
@@ -346,7 +346,7 @@
   function minPrice(products) {
     return Math.min(...products.flatMap((p) => Object.values(p.prices)));
   }
-  // "Black Forest" → "Black Forest Cake"; "Classic Blondie" stays as is.
+  // "Black Forest" → "Black Forest Cake"; "Golden Melt Blondie" stays as is.
   function displayName(product) {
     const single = getCategory(product.category).single;
     return product.name.toLowerCase().includes(single.toLowerCase())

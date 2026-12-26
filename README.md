@@ -23,7 +23,7 @@ cleanly on **GitHub Pages**.
 - **Cakes** (9): 500g / 1kg, egg or eggless (eggless is ₹50 extra for 500g and
   ₹100 extra for 1kg), optional free
   message on the cake (up to 30 characters).
-- **Blondies**: Classic Blondie, 250g / 500g / 1kg, egg or eggless, with the same
+- **Blondies**: Golden Melt Blondie, 250g / 500g / 1kg, egg or eggless, with the same
   optional frostings and choco chips as brownies.
 - Online sizes go up to 1kg, but any size (2kg, 4kg and more) can be ordered on
   request: the menu, category chips and every customise sheet say so, and the
