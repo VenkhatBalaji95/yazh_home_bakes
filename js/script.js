@@ -1025,6 +1025,32 @@
     closeDialog(zoomDialog);
   }
 
+  /* Celebrations gallery: tap a photo to see it larger. */
+  function enhanceGallery() {
+    $$(".gallery figure").forEach((fig) => {
+      const img = $("img", fig);
+      const caption = $("figcaption", fig);
+      if (!img || img.parentElement !== fig) return;
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "gallery__zoom";
+      btn.setAttribute("aria-haspopup", "dialog");
+      btn.setAttribute("aria-label", "View " + (caption ? caption.textContent : img.alt) + " larger");
+      img.replaceWith(btn);
+      btn.appendChild(img);
+    });
+  }
+
+  function openLightbox(fig) {
+    const img = $("img", fig);
+    const caption = $("figcaption", fig);
+    const big = $("#lightboxImg");
+    big.src = img.currentSrc || img.src;
+    big.alt = img.alt;
+    $("#lightboxCaption").textContent = caption ? caption.textContent : "";
+    openDialog($("#lightbox"));
+  }
+
   function onItemSubmit(event) {
     event.preventDefault();
     if (!draft) return;
@@ -1364,6 +1390,14 @@
     itemForm.addEventListener("submit", onItemSubmit);
     $("#zoomToggle").addEventListener("click", toggleZoomed);
 
+    const gallery = $(".gallery");
+    if (gallery) {
+      gallery.addEventListener("click", (event) => {
+        const btn = event.target.closest(".gallery__zoom");
+        if (btn) openLightbox(btn.closest("figure"));
+      });
+    }
+
     // Cart sheet.
     cartSheet.addEventListener("click", onCartClick);
     $("#placeOrder").addEventListener("click", placeOrder);
@@ -1440,6 +1474,7 @@
     renderTabs();
     renderPanels();
     renderSoon();
+    enhanceGallery();
     watchHeader();
     bindEvents();
 

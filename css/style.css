@@ -933,6 +933,19 @@ h5 {
   height: 100%;
   object-fit: cover;
 }
+.gallery__zoom {
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: zoom-in;
+}
+.gallery__zoom:focus-visible {
+  outline: 3px solid var(--caramel);
+  outline-offset: -3px;
+}
 .gallery figcaption {
   position: absolute;
   left: 0.5rem;
@@ -2044,6 +2057,33 @@ h5 {
 .zoom__cta {
   width: 100%;
   margin-top: 0.9rem;
+}
+
+/* ---------- Gallery lightbox ---------- */
+/* Width follows the screen height so the whole 4:5 photo always fits. */
+.lightbox {
+  width: min(100% - 1.5rem, 560px, (88vh - 3rem) * 0.8);
+  width: min(100% - 1.5rem, 560px, (88dvh - 3rem) * 0.8);
+  background: var(--choc);
+}
+.lightbox__panel {
+  position: relative;
+  margin: 0;
+}
+.lightbox__img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  background: var(--choc-soft);
+}
+.lightbox__caption {
+  padding: 0.8rem 1rem;
+  color: var(--cream);
+  font-size: 0.95rem;
+  font-weight: 500;
+  text-align: center;
 }
 
 /* ---------- Toast ---------- */

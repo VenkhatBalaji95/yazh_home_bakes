@@ -38,7 +38,7 @@
       rel="stylesheet"
     />
 
-    <link rel="stylesheet" href="css/style.css?v=52" />
+    <link rel="stylesheet" href="css/style.css?v=53" />
   </head>
   <body>
     <a class="skip-link" href="#menu">Skip to menu</a>
@@ -268,6 +268,12 @@
                 <figcaption>Chocolate truffle cake</figcaption>
               </figure>
             </li>
+            <li class="gallery__item">
+              <figure>
+                <img src="assets/images/celebrations/fudge-brownie-slab.webp" width="720" height="900" loading="lazy" alt="Glossy crackle-top fudge brownie slab on parchment" />
+                <figcaption>Fudge brownie slab</figcaption>
+              </figure>
+            </li>
           </ul>
 
           <div class="celebrations__cta">
@@ -433,6 +439,14 @@
     </dialog>
 
     <!-- ================= ADD-ON CLOSE-UP ================= -->
+    <dialog class="zoom lightbox" id="lightbox" aria-labelledby="lightboxCaption">
+      <figure class="lightbox__panel">
+        <button type="button" class="sheet__close sheet__close--float" data-close-sheet aria-label="Close">&times;</button>
+        <img class="lightbox__img" id="lightboxImg" alt="" width="720" height="900" />
+        <figcaption class="lightbox__caption" id="lightboxCaption"></figcaption>
+      </figure>
+    </dialog>
+
     <dialog class="zoom" id="zoomDialog" aria-labelledby="zoomName">
       <div class="zoom__panel">
         <button type="button" class="sheet__close sheet__close--float" data-close-sheet aria-label="Close">&times;</button>
@@ -509,6 +523,6 @@
 
     <div class="toast" id="toast" role="status" aria-live="polite" popover="manual"></div>
 
-    <script src="js/script.js?v=39"></script>
+    <script src="js/script.js?v=40"></script>
   </body>
 </html>
