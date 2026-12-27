@@ -826,8 +826,9 @@ h5 {
 }
 .product__price {
   display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
-  gap: 0.3rem;
+  gap: 0.1rem 0.3rem;
   line-height: 1.1;
 }
 .product__price span {
@@ -838,6 +839,12 @@ h5 {
   color: var(--choc);
   font-size: 1.15rem;
   font-weight: 700;
+}
+.product__weight {
+  color: var(--muted);
+  font-size: 0.72rem;
+  font-weight: 500;
+  white-space: nowrap;
 }
 .product__add {
   --pad-y: 0.6rem;
@@ -876,15 +883,8 @@ h5 {
   background: var(--white);
   box-shadow: var(--shadow-sm);
 }
-.custom-note__eyebrow {
-  color: var(--caramel-dark);
-  font-size: 0.7rem;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
 .custom-note h3 {
-  margin: 0.1rem 0 0.3rem;
+  margin: 0 0 0.2rem;
   font-size: 1.1rem;
 }
 .custom-note__copy > p:last-child {
@@ -2563,7 +2563,8 @@ html.is-locked .toast {
   .product__price strong {
     font-size: 1.35rem;
   }
-  .product__price span {
+  .product__price span,
+  .product__weight {
     font-size: 0.78rem;
   }
   .product__foot {

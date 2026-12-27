@@ -614,6 +614,8 @@
     const group = getGroup(p.group);
     const weights = weightsOf(p);
     const heading = grouped ? "h4" : "h3";
+    const fromPrice = minPrice([p]);
+    const fromWeight = weights.find((w) => p.prices[w] === fromPrice);
     return `
       <article class="product product--${p.category}" data-product="${p.id}">
         <div class="product__media">
@@ -627,8 +629,9 @@
           <p class="product__desc">${p.desc}</p>
           <div class="product__foot">
             <p class="product__price">
-              <span>${weights.length > 1 ? "From" : weights[0]}</span>
-              <strong>${inr(minPrice([p]))}</strong>
+              ${weights.length > 1 ? "<span>From</span>" : ""}
+              <strong>${inr(fromPrice)}</strong>
+              <small class="product__weight">/ ${fromWeight}</small>
             </p>
             <button type="button" class="btn btn--add product__add" data-add="${p.id}" aria-label="Add ${p.name}" aria-haspopup="dialog">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add
