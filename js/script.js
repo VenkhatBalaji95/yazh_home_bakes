@@ -276,7 +276,7 @@
       category: "blondies",
       name: "Golden Melt Blondie",
       desc: "Soft, chewy and buttery, with chocolate chips, compound chocolate and a caramel-like sweetness.",
-      prices: { "250g": 249, "500g": 499, "1kg": 999 },
+      prices: { "250g": 279, "500g": 559, "1kg": 1119 },
       image: "assets/images/blondies/classic-blondie.webp",
       tone: "#c48f4c",
     },
