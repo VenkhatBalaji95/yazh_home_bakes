@@ -192,7 +192,7 @@
       category: "cakes",
       name: "Caramel Choco-Chip Marble",
       desc: "Our signature choco-vanilla sponge layered with caramel and ganache, topped with choco chips.",
-      prices: { "500g": 549, "1kg": 949 },
+      prices: { "500g": 649, "1kg": 1149 },
       image: "assets/images/cakes/caramel-choco-chip-marble.webp",
       tone: "#6b4a2e",
       flag: "Signature",
